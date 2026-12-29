@@ -42,6 +42,7 @@ scripts/check.sh     # Java and hook tests in parallel
 ## Git workflow
 
 - `develop` is the default branch and PR target. Required PR checks are `Hook Tests`, `Java Tests`, and `Deploy Image` from `.github/workflows/ci.yml`.
+- Renovate opens PRs against `develop` every Monday from 00:00 to 09:00 Asia/Tokyo, waits 7 days after release, and does not automerge. Spring Boot major updates are disabled because Spring Boot 3 needs Java 17. Major `eclipse-temurin` and `maven` image updates are disabled because they also require changes to `pom.xml` and `scripts/mvn.sh`. `release-tag.yml` updates are grouped separately because PR checks cannot verify them.
 - When Java or `pom.xml` is staged, the commit hook runs tests. Stage with `git add`, then run `git commit` by itself.
 - `dele-receipt` checks Go and frontend only; use `scripts/check.sh` for Java and hook checks.
 - Render runs the root Dockerfile in two services: `develop` deploys to `reversispring-dev`, and `master` deploys to `reversispring`. Build Filters are `Dockerfile`, `.dockerignore`, `pom.xml`, and `src/**`; a push that changes only other files does not deploy. Add files here and to the filter list when the image starts using them.
