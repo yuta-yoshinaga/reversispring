@@ -14,6 +14,7 @@ This is a Spring Boot Reversi web app. It uses Java 8, Spring Boot 2.2.4.RELEASE
 ```sh
 scripts/test.sh [Class | Class#method]
 scripts/mvn.sh <args>
+scripts/smoke-image.sh <image>
 scripts/shared-hooks.sh sync <sha>
 scripts/shared-hooks.sh check
 scripts/hooks-test.sh # after changing .claude/ or .agents/
@@ -31,7 +32,7 @@ scripts/check.sh     # Java and hook tests in parallel
 ## Testing
 
 - Tests are in `src/test/java/jp/gr/java_conf/yuta_yoshinaga/reversi/test/`, package `jp.gr.java_conf.yuta_yoshinaga.reversi.test`. `ReversispringApplicationTests` only checks context startup.
-- There are currently 205 tests, no controller or service tests, and new test classes must end in `Test.java`. Surefire fails the build when it finds no tests. Existing `flag = false; if (cond) flag = true; assertTrue(flag);` tests do fail when the condition is false, but new tests should use `assertEquals` to show expected and actual values. Aim for at least 80% line coverage for each changed model class; do not lower the target.
+- There are currently 208 tests. `ReversiControllerTest` covers the first request of a session; the service has no tests of its own. New test classes must end in `Test.java`. Surefire fails the build when it finds no tests. Existing `flag = false; if (cond) flag = true; assertTrue(flag);` tests do fail when the condition is false, but new tests should use `assertEquals` to show expected and actual values. Aim for at least 80% line coverage for each changed model class; do not lower the target.
 
 ## File care
 
@@ -40,10 +41,12 @@ scripts/check.sh     # Java and hook tests in parallel
 
 ## Git workflow
 
-- `develop` is the default branch and PR target. Required PR checks are `Hook Tests` and `Java Tests` from `.github/workflows/ci.yml`.
+- `develop` is the default branch and PR target. Required PR checks are `Hook Tests`, `Java Tests`, and `Deploy Image` from `.github/workflows/ci.yml`.
 - When Java or `pom.xml` is staged, the commit hook runs tests. Stage with `git add`, then run `git commit` by itself.
 - `dele-receipt` checks Go and frontend only; use `scripts/check.sh` for Java and hook checks.
-- No workflow deploys this app or creates releases. Pushes, PR creation, and merges require the user's explicit instruction in the current session.
+- Render runs the root Dockerfile in two services: `develop` deploys to `reversispring-dev`, and `master` deploys to `reversispring`. Build Filters are `Dockerfile`, `.dockerignore`, `pom.xml`, and `src/**`; a push that changes only other files does not deploy. Add files here and to the filter list when the image starts using them.
+- When changing `Dockerfile`, run `docker build -t reversispring .` and `scripts/smoke-image.sh reversispring`.
+- Every push to `master` creates a tag and GitHub release (`release-tag.yml`). Pushes, PR creation, and merges require the user's explicit instruction in the current session.
 
 ## Commit message format
 

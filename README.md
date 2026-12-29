@@ -13,7 +13,12 @@ git clone https://github.com/yuta-yoshinaga/reversispring.git
 cd reversispring
 ```
 
+### Run
+
+`docker build -t reversispring .` を実行後、`docker run --rm -p 8080:8080 reversispring` で起動し、http://localhost:8080 を開きます。
+
 ### Links
+[Reversi](https://reversispring.onrender.com/)<br>
 [API Document](https://yuta-yoshinaga.github.io/reversispring/)
 
 ## Future Releases
