@@ -25,7 +25,7 @@ Read the relevant test and production code before citing an example. Follow the 
 - Loops over discovered cases that can run zero assertions.
 - Expected values computed with the same logic as production.
 - Random CPU behavior. `ReversiPlay` uses `Random`, and `setR` can replace it. Check whether a test depends on one random move or misses invalid move behavior.
-- Missing controller coverage. No tests cover `ReversiController` or `ReversiService`; report this as a coverage gap only when it is in review scope.
+- Missing controller coverage. `ReversiControllerTest` covers only the first request of a session; report this as a coverage gap only when it is in review scope.
 
 ## Verifying a suspicion
 

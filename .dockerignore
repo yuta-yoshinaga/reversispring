@@ -1,0 +1,10 @@
+.git
+.github
+.claude
+.agents
+.gemini
+.mvn
+docs
+Doxygen
+target
+*.md
