@@ -60,7 +60,7 @@ public class ReversiController implements ReversiPlayInterface {
 		String para = request.getParameter("para");
 		ReversiSetting setting = JSON.decode(para, ReversiSetting.class);
 		ReversiPlay rvPlay = getRvPlay(request);
-		ResJson resJson = service.setSetting(getRvPlay(request), setting);
+		ResJson resJson = service.setSetting(rvPlay, setting);
 		setRvPlay(request, rvPlay);
 		resJson.setCallbacks(rvPlay.getmCallbacks());
 		return resJson;
@@ -78,7 +78,7 @@ public class ReversiController implements ReversiPlayInterface {
 	@PostMapping("/reset")
 	public ResJson reset(HttpServletRequest request) {
 		ReversiPlay rvPlay = getRvPlay(request);
-		ResJson resJson = service.reset(getRvPlay(request));
+		ResJson resJson = service.reset(rvPlay);
 		setRvPlay(request, rvPlay);
 		resJson.setCallbacks(rvPlay.getmCallbacks());
 		return resJson;
@@ -98,7 +98,7 @@ public class ReversiController implements ReversiPlayInterface {
 		String y = request.getParameter("y");
 		String x = request.getParameter("x");
 		ReversiPlay rvPlay = getRvPlay(request);
-		ResJson resJson = service.reversiPlay(getRvPlay(request), Integer.parseInt(y), Integer.parseInt(x));
+		ResJson resJson = service.reversiPlay(rvPlay, Integer.parseInt(y), Integer.parseInt(x));
 		setRvPlay(request, rvPlay);
 		resJson.setCallbacks(rvPlay.getmCallbacks());
 		return resJson;
