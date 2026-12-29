@@ -13,9 +13,7 @@ git clone https://github.com/yuta-yoshinaga/reversispring.git
 cd reversispring
 ```
 
-### Deploy
-![herokubutton](https://www.herokucdn.com/deploy/button.svg)  
-[Heroku](https://reversispring.herokuapp.com/)<br>
+### Links
 [API Document](https://yuta-yoshinaga.github.io/reversispring/)
 
 ## Future Releases

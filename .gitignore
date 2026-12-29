@@ -33,3 +33,7 @@ build/
 ### doxygen ###
 /Doxygen/html/
 /Doxygen/latex/
+
+### Agent harness ###
+__pycache__/
+.claude/settings.local.json
