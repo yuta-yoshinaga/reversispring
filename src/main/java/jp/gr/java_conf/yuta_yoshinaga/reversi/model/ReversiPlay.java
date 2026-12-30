@@ -6,18 +6,16 @@
 ///	$Version:		$
 ///	$Revision:		$
 ///
-/// Copyright (c) 2018 Yuta Yoshinaga. All Rights reserved.
+/// (c) 2018 Yuta Yoshinaga.
 ///
-/// - 本ソフトウェアの一部又は全てを無断で複写複製（コピー）することは、
-///   著作権侵害にあたりますので、これを禁止します。
-/// - 本製品の使用に起因する侵害または特許権その他権利の侵害に関しては
-///   当社は一切その責任を負いません。
+/// Released under the MIT License. See the LICENSE file for details.
 ///
 ////////////////////////////////////////////////////////////////////////////////
 
 package jp.gr.java_conf.yuta_yoshinaga.reversi.model;
 
 import java.io.Serializable;
+import java.util.Arrays;
 import java.util.Random;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -32,17 +30,15 @@ public class ReversiPlay implements Serializable
 	private int mCurColor;									//!< 現在の色
 	private ReversiPoint[] mCpu;							//!< CPU用ワーク
 	private ReversiPoint[] mEdge;							//!< CPU用角マスワーク
-	private int mPassEnaB;									//!< 黒のパス有効フラグ
-	private int mPassEnaW;									//!< 白のパス有効フラグ
 	private int mGameEndSts;								//!< ゲーム終了ステータス
 	private int mPlayLock;									//!< プレイロック
+	private boolean mUndone;							//!< 待った使用済みフラグ
 	private Random r;										//!< 乱数
 	private ReversiPlayDelegate mDelegate;					//!< デリゲート
 	private CallbacksJson mCallbacks;						//!< コールバック
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			ゲッター
-	///	@fn				Reversi getmReversi()
 	///	@return			Reversi mReversi
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
@@ -54,9 +50,7 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			セッター
-	///	@fn				void setmReversi(Reversi mReversi)
-	///	@param[in]		Reversi mReversi
-	///	@return			ありません
+	///	@param[in]		mReversi	リバーシクラス
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -67,7 +61,6 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			ゲッター
-	///	@fn				ReversiSetting getmSetting()
 	///	@return			ReversiSetting mSetting
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
@@ -79,9 +72,7 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			セッター
-	///	@fn				void setmSetting(ReversiSetting mSetting)
-	///	@param[in]		ReversiSetting mSetting
-	///	@return			ありません
+	///	@param[in]		mSetting	リバーシ設定クラス
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -92,7 +83,6 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			ゲッター
-	///	@fn				int getmCurColor()
 	///	@return			int mCurColor
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
@@ -104,9 +94,7 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			セッター
-	///	@fn				void setmCurColor(int mCurColor)
-	///	@param[in]		int mCurColor
-	///	@return			ありません
+	///	@param[in]		mCurColor	現在の色
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -117,7 +105,6 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			ゲッター
-	///	@fn				ReversiPoint[] getmCpu()
 	///	@return			ReversiPoint[] mCpu
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
@@ -129,9 +116,7 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			セッター
-	///	@fn				void setmCpu(ReversiPoint[] mCpu)
-	///	@param[in]		ReversiPoint[] mCpu
-	///	@return			ありません
+	///	@param[in]		mCpu	CPU用ワーク
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -142,7 +127,6 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			ゲッター
-	///	@fn				ReversiPoint[] getmEdge()
 	///	@return			ReversiPoint[] mEdge
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
@@ -154,9 +138,7 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			セッター
-	///	@fn				void setmEdge(ReversiPoint[] mEdge)
-	///	@param[in]		ReversiPoint[] mEdge
-	///	@return			ありません
+	///	@param[in]		mEdge	CPU用角マスワーク
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -165,59 +147,9 @@ public class ReversiPlay implements Serializable
 		this.mEdge = mEdge;
 	}
 
-	////////////////////////////////////////////////////////////////////////////////
-	///	@brief			ゲッター
-	///	@fn				int getmPassEnaB()
-	///	@return			int mPassEnaB
-	///	@author			Yuta Yoshinaga
-	///	@date			2018.04.01
-	///
-	////////////////////////////////////////////////////////////////////////////////
-	public int getmPassEnaB() {
-		return mPassEnaB;
-	}
-
-	////////////////////////////////////////////////////////////////////////////////
-	///	@brief			セッター
-	///	@fn				void setmPassEnaB(int mPassEnaB)
-	///	@param[in]		int mPassEnaB
-	///	@return			ありません
-	///	@author			Yuta Yoshinaga
-	///	@date			2018.04.01
-	///
-	////////////////////////////////////////////////////////////////////////////////
-	public void setmPassEnaB(int mPassEnaB) {
-		this.mPassEnaB = mPassEnaB;
-	}
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			ゲッター
-	///	@fn				int getmPassEnaW()
-	///	@return			int mPassEnaW
-	///	@author			Yuta Yoshinaga
-	///	@date			2018.04.01
-	///
-	////////////////////////////////////////////////////////////////////////////////
-	public int getmPassEnaW() {
-		return mPassEnaW;
-	}
-
-	////////////////////////////////////////////////////////////////////////////////
-	///	@brief			セッター
-	///	@fn				void setmPassEnaW(int mPassEnaW)
-	///	@param[in]		int mPassEnaW
-	///	@return			ありません
-	///	@author			Yuta Yoshinaga
-	///	@date			2018.04.01
-	///
-	////////////////////////////////////////////////////////////////////////////////
-	public void setmPassEnaW(int mPassEnaW) {
-		this.mPassEnaW = mPassEnaW;
-	}
-
-	////////////////////////////////////////////////////////////////////////////////
-	///	@brief			ゲッター
-	///	@fn				int getmGameEndSts()
 	///	@return			int mGameEndSts
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
@@ -229,9 +161,7 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			セッター
-	///	@fn				void setmGameEndSts(int mGameEndSts)
-	///	@param[in]		int mGameEndSts
-	///	@return			ありません
+	///	@param[in]		mGameEndSts	ゲーム終了ステータス
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -242,7 +172,6 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			ゲッター
-	///	@fn				int getmPlayLock()
 	///	@return			int mPlayLock
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
@@ -254,9 +183,7 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			セッター
-	///	@fn				void setmPlayLock(int mPlayLock)
-	///	@param[in]		int mPlayLock
-	///	@return			ありません
+	///	@param[in]		mPlayLock	プレイロック
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -267,7 +194,6 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			ゲッター
-	///	@fn				Random getR()
 	///	@return			Random r
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
@@ -279,9 +205,7 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			セッター
-	///	@fn				void setR(Random r)
-	///	@param[in]		Random r
-	///	@return			ありません
+	///	@param[in]		r	乱数の生成元
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -292,7 +216,6 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			ゲッター
-	///	@fn				ReversiPlayDelegate getmDelegate()
 	///	@return			ReversiPlayDelegate mDelegate
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
@@ -304,9 +227,7 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			セッター
-	///	@fn				void setmDelegate(ReversiPlayDelegate mDelegate)
-	///	@param[in]		ReversiPlayDelegate mDelegate
-	///	@return			ありません
+	///	@param[in]		mDelegate	デリゲート
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -317,7 +238,6 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			ゲッター
-	///	@fn				CallbacksJson getmCallbacks()
 	///	@return			CallbacksJson mCallbacks
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
@@ -329,9 +249,7 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			セッター
-	///	@fn				void setmCallbacks(CallbacksJson mCallbacks)
-	///	@param[in]		CallbacksJson mCallbacks
-	///	@return			ありません
+	///	@param[in]		mCallbacks	コールバック
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -342,8 +260,6 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			コンストラクタ
-	///	@fn				ReversiPlay()
-	///	@return			ありません
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -359,8 +275,6 @@ public class ReversiPlay implements Serializable
 			this.mEdge[i]	= new ReversiPoint();
 		}
 		this.mCurColor	= 0;
-		this.mPassEnaB	= 0;
-		this.mPassEnaW	= 0;
 		this.mGameEndSts= 0;
 		this.mPlayLock	= 0;
 		this.r			= new Random();
@@ -370,10 +284,8 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			リバーシプレイ
-	///	@fn				void reversiPlay(int y, int x)
-	///	@param[in]		int y			Y座標
-	///	@param[in]		int x			X座標
-	///	@return			ありません
+	///	@param[in]		y			Y座標
+	///	@param[in]		x			X座標
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -389,12 +301,12 @@ public class ReversiPlay implements Serializable
 		this.mPlayLock = 1;
 		if (this.mReversi.getColorEna(this.mCurColor) == 0) {
 			if (this.mReversi.setMasuSts(this.mCurColor, y, x) == 0) {
-				if (this.mSetting.getmType() == ReversiConst.DEF_TYPE_HARD) this.mReversi.AnalysisReversi(this.mPassEnaB, this.mPassEnaW);
 				if (this.mSetting.getmAssist() == ReversiConst.DEF_ASSIST_ON) {
 					// *** メッセージ送信 *** //
 					this.execMessage(ReversiConst.LC_MSG_ERASE_INFO_ALL, null);
 				}
 				this.sendDrawMsg(y, x);														// 描画
+				this.sendLastMove();
 				this.drawUpdate(ReversiConst.DEF_ASSIST_OFF);								// その他コマ描画
 				if (this.mReversi.getGameEndSts() == 0) {
 					if (tmpCol == ReversiConst.REVERSI_STS_BLACK) tmpCol = ReversiConst.REVERSI_STS_WHITE;
@@ -441,13 +353,9 @@ public class ReversiPlay implements Serializable
 				this.reversiPlayEnd();
 			}
 		}
-		if (pass == 1) {
-			if (this.mSetting.getmMode() == ReversiConst.DEF_MODE_ONE) {					// CPU対戦
-				if (this.mSetting.getmAssist() == ReversiConst.DEF_ASSIST_ON) {
-					// *** メッセージ送信 *** //
-					this.execMessage(ReversiConst.LC_MSG_DRAW_INFO_ALL, null);
-				}
-			}
+		if (pass == 1 && this.mSetting.getmAssist() == ReversiConst.DEF_ASSIST_ON) {
+			// *** 同じプレイヤーが続けて打つので、置ける場所を描き直す *** //
+			this.execMessage(ReversiConst.LC_MSG_DRAW_INFO_ALL, null);
 		}
 		if (update == 1) {
 			int waitTime = 0;
@@ -464,10 +372,8 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			リバーシプレイサブ
-	///	@fn				void reversiPlaySub(int cpuEna, int tmpCol)
-	///	@param[in]		int cpuEna
-	///	@param[in]		int tmpCol
-	///	@return			ありません
+	///	@param[in]		cpuEna	CPU有効フラグ
+	///	@param[in]		tmpCol	CPUの色
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -475,8 +381,8 @@ public class ReversiPlay implements Serializable
 	public void reversiPlaySub(int cpuEna, int tmpCol)
 	{
 		int ret;
-		for (; ;) {
-			ret = this.reversiPlayCpu(tmpCol, cpuEna);
+		for (int move = 0; ; move++) {
+			ret = this.reversiPlayCpu(tmpCol, cpuEna, ReversiSearch.cpuBudget(move));
 			cpuEna = 0;
 			if (ret == 1) {
 				if (this.mReversi.getGameEndSts() == 0) {
@@ -496,8 +402,6 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			リバーシプレイ終了
-	///	@fn				void reversiPlayEnd()
-	///	@return			ありません
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -509,28 +413,7 @@ public class ReversiPlay implements Serializable
 			int waitTime = this.gameEndAnimExec();					// 終了アニメ実行
 			this.mPlayLock = 1;
 			this.WaitLocal(waitTime);
-			// *** ゲーム終了メッセージ *** //
-			String tmpMsg1, tmpMsg2, msgStr;
-			int blk, whi;
-			blk = this.mReversi.getBetCnt(ReversiConst.REVERSI_STS_BLACK);
-			whi = this.mReversi.getBetCnt(ReversiConst.REVERSI_STS_WHITE);
-			tmpMsg1 = "プレイヤー1 = " + blk + " プレイヤー2 = " + whi;
-			if (this.mSetting.getmMode() == ReversiConst.DEF_MODE_ONE) {
-				if (whi == blk) tmpMsg2 = "引き分けです。";
-				else if (whi < blk) {
-					if (this.mCurColor == ReversiConst.REVERSI_STS_BLACK) tmpMsg2 = "あなたの勝ちです。";
-					else tmpMsg2 = "あなたの負けです。";
-				} else {
-					if (this.mCurColor == ReversiConst.REVERSI_STS_WHITE) tmpMsg2 = "あなたの勝ちです。";
-					else tmpMsg2 = "あなたの負けです。";
-				}
-			} else {
-				if (whi == blk) tmpMsg2 = "引き分けです。";
-				else if (whi < blk) tmpMsg2 = "プレイヤー1の勝ちです。";
-				else tmpMsg2 = "プレイヤー2の勝ちです。";
-			}
-			msgStr = tmpMsg1 + tmpMsg2;
-			this.ViewMsgDlgLocal("ゲーム終了", msgStr);
+			this.sendResult();
 
 			if (this.mSetting.getmEndAnim() == ReversiConst.DEF_END_ANIM_ON) {
 				// *** メッセージ送信 *** //
@@ -542,10 +425,94 @@ public class ReversiPlay implements Serializable
 	}
 
 	////////////////////////////////////////////////////////////////////////////////
+	///	@brief			結果メッセージ送信
+	////////////////////////////////////////////////////////////////////////////////
+	private void sendResult()
+	{
+		int blk = this.mReversi.getBetCnt(ReversiConst.REVERSI_STS_BLACK);
+		int whi = this.mReversi.getBetCnt(ReversiConst.REVERSI_STS_WHITE);
+		String tmpMsg2;
+		if (this.mSetting.getmMode() == ReversiConst.DEF_MODE_ONE) {
+			if (whi == blk) tmpMsg2 = "引き分けです。";
+			else if (whi < blk) tmpMsg2 = this.mCurColor == ReversiConst.REVERSI_STS_BLACK ? "あなたの勝ちです。" : "あなたの負けです。";
+			else tmpMsg2 = this.mCurColor == ReversiConst.REVERSI_STS_WHITE ? "あなたの勝ちです。" : "あなたの負けです。";
+		} else {
+			if (whi == blk) tmpMsg2 = "引き分けです。";
+			else if (whi < blk) tmpMsg2 = "プレイヤー1の勝ちです。";
+			else tmpMsg2 = "プレイヤー2の勝ちです。";
+		}
+		int winner = blk == whi ? ReversiConst.REVERSI_STS_NONE : (blk > whi ? ReversiConst.REVERSI_STS_BLACK : ReversiConst.REVERSI_STS_WHITE);
+		int player = this.mSetting.getmMode() == ReversiConst.DEF_MODE_ONE ? this.mSetting.getmPlayer() : 0;
+		int level = this.mSetting.getmMode() == ReversiConst.DEF_MODE_ONE ? this.mSetting.getmType() : 0;
+		if (this.mSetting.getmMode() == ReversiConst.DEF_MODE_ONE && this.mUndone) {
+			player = 0;
+			level = 0;
+			tmpMsg2 += "\n待ったを使ったので、戦績には数えません。";
+		}
+		if (this.mDelegate != null) this.mCallbacks.getFuncs().add(this.mDelegate.GameResult(winner, player, level));
+		this.ViewMsgDlgLocal("ゲーム終了", "プレイヤー1 = " + blk + " プレイヤー2 = " + whi + tmpMsg2);
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
+	///	@brief			ゲーム終了判定
+	///	@return			終了時は true
+	////////////////////////////////////////////////////////////////////////////////
+	public boolean ended()
+	{
+		return this.mGameEndSts != 0;
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
+	///	@brief			現在の対局設定で続行
+	///	@param[in]		setting	新しい設定
+	///	@return			続行できた場合は true
+	////////////////////////////////////////////////////////////////////////////////
+	public boolean continueGame(ReversiSetting setting)
+	{
+		if (this.ended() || this.mSetting.getmMode() != setting.getmMode()
+				|| this.mSetting.getmType() != setting.getmType()
+				|| this.mSetting.getmPlayer() != setting.getmPlayer()
+				|| this.mSetting.getmMasuCnt() != setting.getmMasuCnt()) return false;
+		this.mSetting = setting;
+		this.applyGameSpd();
+		this.redraw();
+		return true;
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
+	///	@brief			対局盤面を再描画
+	////////////////////////////////////////////////////////////////////////////////
+	public void redraw()
+	{
+		this.drawUpdateForcibly(this.ended() ? ReversiConst.DEF_ASSIST_OFF : this.mSetting.getmAssist());
+		if (this.ended()) this.sendResult();
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
+	///	@brief			ゲーム速度設定を反映
+	////////////////////////////////////////////////////////////////////////////////
+	private void applyGameSpd()
+	{
+		int end = ReversiConst.DEF_GAME_SPD_SLOW_END;
+		if (this.mSetting.getmGameSpd() == ReversiConst.DEF_GAME_SPD_FAST) {
+			this.mSetting.setmPlayDrawInterVal(ReversiConst.DEF_GAME_SPD_FAST_VAL);
+			this.mSetting.setmPlayCpuInterVal(ReversiConst.DEF_GAME_SPD_FAST_VAL2);
+			end = ReversiConst.DEF_GAME_SPD_FAST_END;
+		} else if (this.mSetting.getmGameSpd() == ReversiConst.DEF_GAME_SPD_MID) {
+			this.mSetting.setmPlayDrawInterVal(ReversiConst.DEF_GAME_SPD_MID_VAL);
+			this.mSetting.setmPlayCpuInterVal(ReversiConst.DEF_GAME_SPD_MID_VAL2);
+			end = ReversiConst.DEF_GAME_SPD_MID_END;
+		} else {
+			this.mSetting.setmPlayDrawInterVal(ReversiConst.DEF_GAME_SPD_SLOW_VAL);
+			this.mSetting.setmPlayCpuInterVal(ReversiConst.DEF_GAME_SPD_SLOW_VAL2);
+		}
+		int size = this.mSetting.getmMasuCnt();
+		this.mSetting.setmEndDrawInterVal(end / (size * size));
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			リバーシプレイパス
-	///	@fn				void reversiPlayPass(int color)
-	///	@param[in]		int color		パス色
-	///	@return			ありません
+	///	@param[in]		color		パス色
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -564,15 +531,15 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			リバーシプレイコンピューター
-	///	@fn				int reversiPlayCpu(int color, int cpuEna)
-	///	@param[in]		int color		CPU色
-	///	@param[in]		int cpuEna		CPU有効フラグ
-	///	@return			ありません
+	///	@param[in]		color		CPU色
+	///	@param[in]		cpuEna		CPU有効フラグ
+	///	@param[in]		budget		探索予算
+	///	@return			1 : コマを置いた 0 : 置いていない
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
 	////////////////////////////////////////////////////////////////////////////////
-	public int reversiPlayCpu(int color, int cpuEna)
+	public int reversiPlayCpu(int color, int cpuEna, int budget)
 	{
 		int update = 0;
 		int setY;
@@ -587,210 +554,85 @@ public class ReversiPlay implements Serializable
 				if (pInfo != null) {
 					setY = pInfo.getY();
 					setX = pInfo.getX();
-					if (this.mSetting.getmType() != ReversiConst.DEF_TYPE_EASY) {	// 強いコンピューター
-						int cpuflg0, cpuflg1, cpuflg2, cpuflg3, mem, mem2, mem3, mem4, rcnt1, rcnt2, kadocnt, loop, pcnt, passCnt, othColor, othBet, ownBet, endZone;
-						cpuflg0 = 0;
-						cpuflg1 = 0;
-						cpuflg2 = 0;
-						cpuflg3 = 0;
-						mem = -1;
-						mem2 = -1;
-						mem3 = -1;
-						mem4 = -1;
-						rcnt1 = 0;
-						rcnt2 = 0;
-						kadocnt = 0;
-						loop = this.mSetting.getmMasuCnt() * this.mSetting.getmMasuCnt();
-						pcnt = 0;
-						passCnt = 0;
-						if (color == ReversiConst.REVERSI_STS_BLACK) othColor = ReversiConst.REVERSI_STS_WHITE;
-						else othColor = ReversiConst.REVERSI_STS_BLACK;
-						othBet = this.mReversi.getBetCnt(othColor);					// 対戦相手のコマ数
-						ownBet = this.mReversi.getBetCnt(color);					// 自分のコマ数
-						endZone = 0;
-						if ((loop - (othBet + ownBet)) <= 16) endZone = 1;			// ゲーム終盤フラグON
+					if (this.mSetting.getmType() == ReversiConst.DEF_TYPE_HARD || this.mSetting.getmType() == ReversiConst.DEF_TYPE_FAIR) {
+						int size = this.mSetting.getmMasuCnt();
+						int[] board = new int[size * size];
+						int[] moves = new int[pCnt];
+						for (int y = 0; y < size; y++) {
+							for (int x = 0; x < size; x++) {
+								board[y * size + x] = this.mReversi.getMasuSts(y, x);
+							}
+						}
+						for (int i = 0; i < pCnt; i++) {
+							ReversiPoint point = this.mReversi.getPoint(color, i);
+							moves[i] = point.getY() * size + point.getX();
+						}
+						int[] best = new ReversiSearch(board, size, ReversiSearch.levelBudget(this.mSetting.getmType(), size, budget)).best(moves, color);
+						int selected = best[r.nextInt(best.length)];
+						setY = selected / size;
+						setX = selected % size;
+					} else if (this.mSetting.getmType() == ReversiConst.DEF_TYPE_NOR) {
+						int cpuflg0 = 0, cpuflg1 = 0, cpuflg2 = 0, cpuflg3 = 0;
+						int mem = -1, rcnt1 = 0, rcnt2 = 0, kadocnt = 0;
+						int loop = this.mSetting.getmMasuCnt() * this.mSetting.getmMasuCnt();
+						int pcnt = 0;
+						int othColor = color == ReversiConst.REVERSI_STS_BLACK ? ReversiConst.REVERSI_STS_WHITE : ReversiConst.REVERSI_STS_BLACK;
+						int othBet = this.mReversi.getBetCnt(othColor);
 						for (int i = 0; i < loop; i++) {
 							this.mCpu[i].setX(0);
-							this.mCpu[i].setY (0);
+							this.mCpu[i].setY(0);
 							this.mEdge[i].setX(0);
 							this.mEdge[i].setY(0);
 						}
-
-						for (int i = 0; i < this.mSetting.getmMasuCnt(); i++) {
-							for (int j = 0; j < this.mSetting.getmMasuCnt(); j++) {
-								if (this.mReversi.getMasuStsEna(color, i, j) != 0) {
-									// *** 角の一つ手前なら別のとこに格納 *** //
-									if (this.mReversi.getEdgeSideOne(i, j) == 0) {
-										this.mEdge[kadocnt].setX(j);
-										this.mEdge[kadocnt].setY(i);
-										kadocnt++;
-									} else {
-										this.mCpu[rcnt1].setX(j);
-										this.mCpu[rcnt1].setY(i);
-										rcnt1++;
-									}
-									if (this.mSetting.getmType() == ReversiConst.DEF_TYPE_NOR) {
-										// *** 角に置けるなら優先的にとらせるため場所を記憶させる *** //
-										if (this.mReversi.getEdgeSideZero(i, j) == 0) {
-											cpuflg1 = 1;
-											rcnt2 = (rcnt1 - 1);
-										}
-										// *** 角の二つ手前も優先的にとらせるため場所を記憶させる *** //
-										if (cpuflg1 == 0) {
-											if (this.mReversi.getEdgeSideTwo(i, j) == 0) {
-												cpuflg2 = 1;
-												rcnt2 = (rcnt1 - 1);
-											}
-										}
-										// *** 角の三つ手前も優先的にとらせるため場所を記憶させる *** //
-										if (cpuflg1 == 0 && cpuflg2 == 0) {
-											if (this.mReversi.getEdgeSideThree(i, j) == 0) {
-												cpuflg0 = 1;
-												rcnt2 = (rcnt1 - 1);
-											}
-										}
-									}
-									// *** パーフェクトゲームなら *** //
-									if (this.mReversi.getMasuStsCnt(color, i, j) == othBet) {
-										setY = i;
-										setX = j;
-										pcnt = 1;
-									}
-									// *** 相手をパスさせるなら *** //
-									if (pcnt == 0) {
-										if (this.mReversi.getPassEna(color, i, j) != 0) {
-											setY = i;
-											setX = j;
-											passCnt = 1;
-										}
-									}
+						for (int y = 0; y < this.mSetting.getmMasuCnt(); y++) {
+							for (int x = 0; x < this.mSetting.getmMasuCnt(); x++) {
+								if (this.mReversi.getMasuStsEna(color, y, x) == 0) continue;
+								if (this.mReversi.getEdgeSideOne(y, x) == 0) {
+									this.mEdge[kadocnt].setX(x);
+									this.mEdge[kadocnt++].setY(y);
+								} else {
+									this.mCpu[rcnt1].setX(x);
+									this.mCpu[rcnt1++].setY(y);
+								}
+								// *** 角に置けるなら優先的にとらせる *** //
+								if (this.mReversi.getEdgeSideZero(y, x) == 0) {
+									cpuflg1 = 1;
+									rcnt2 = rcnt1 - 1;
+								}
+								// *** 角の二つ手前も優先的にとらせる *** //
+								if (cpuflg1 == 0 && this.mReversi.getEdgeSideTwo(y, x) == 0) {
+									cpuflg2 = 1;
+									rcnt2 = rcnt1 - 1;
+								}
+								// *** 角の三つ手前も優先的にとらせる *** //
+								if (cpuflg1 == 0 && cpuflg2 == 0 && this.mReversi.getEdgeSideThree(y, x) == 0) {
+									cpuflg0 = 1;
+									rcnt2 = rcnt1 - 1;
+								}
+								// *** パーフェクトゲームなら *** //
+								if (this.mReversi.getMasuStsCnt(color, y, x) == othBet) {
+									setY = y;
+									setX = x;
+									pcnt = 1;
 								}
 							}
 						}
-
-						if (pcnt == 0 && passCnt == 0) {
-							int badPoint = -1;
-							int goodPoint = -1;
-							int pointCnt = -1;
-							int ownPointCnt = -1;
-							ReversiAnz tmpAnz;
+						if (pcnt == 0) {
 							if (rcnt1 != 0) {
-								for (int i = 0; i < rcnt1; i++) {
-									if (this.mSetting.getmType() == ReversiConst.DEF_TYPE_HARD) {
-										tmpAnz = this.mReversi.getPointAnz(color, this.mCpu[i].getY(), this.mCpu[i].getX());
-										if (tmpAnz != null) {
-											if (badPoint == -1) {
-												badPoint = tmpAnz.getBadPoint();
-												goodPoint = tmpAnz.getGoodPoint();
-												pointCnt = tmpAnz.getPointCnt();
-												ownPointCnt = tmpAnz.getOwnPointCnt();
-												mem2 = i;
-												mem3 = i;
-												mem4 = i;
-											} else {
-												if (tmpAnz.getBadPoint() < badPoint) {
-													badPoint = tmpAnz.getBadPoint();
-													mem2 = i;
-												}
-												if (goodPoint < tmpAnz.getGoodPoint()) {
-													goodPoint = tmpAnz.getGoodPoint();
-													mem3 = i;
-												}
-												if (tmpAnz.getPointCnt() < pointCnt) {
-													pointCnt = tmpAnz.getPointCnt();
-													ownPointCnt = tmpAnz.getOwnPointCnt();
-													mem4 = i;
-												} else if (tmpAnz.getPointCnt() == pointCnt) {
-													if (ownPointCnt < tmpAnz.getOwnPointCnt()) {
-														ownPointCnt = tmpAnz.getOwnPointCnt();
-														mem4 = i;
-													}
-												}
-											}
-										}
-									}
-									if (this.mReversi.getMasuStsEna(color, this.mCpu[i].getY(), this.mCpu[i].getX()) == 2) {
-										mem = i;
-									}
-								}
-								if (mem2 != -1) {
-									if (endZone != 0) {								// 終盤なら枚数重視
-										if (mem3 != -1) {
-											mem2 = mem3;
-										}
-									} else {
-										if (mem4 != -1) {
-											mem2 = mem4;
-										}
-									}
-									mem = mem2;
-								}
+								for (int i = 0; i < rcnt1; i++) if (this.mReversi.getMasuStsEna(color, this.mCpu[i].getY(), this.mCpu[i].getX()) == 2) mem = i;
 								if (mem == -1) mem = r.nextInt(rcnt1);
 							} else if (kadocnt != 0) {
-								for (int i = 0; i < kadocnt; i++) {
-									if (this.mSetting.getmType() == ReversiConst.DEF_TYPE_HARD) {
-										tmpAnz = this.mReversi.getPointAnz(color, this.mEdge[i].getY(), this.mEdge[i].getX());
-										if (tmpAnz != null) {
-											if (badPoint == -1) {
-												badPoint = tmpAnz.getBadPoint();
-												goodPoint = tmpAnz.getGoodPoint();
-												pointCnt = tmpAnz.getPointCnt();
-												ownPointCnt = tmpAnz.getOwnPointCnt();
-												mem2 = i;
-												mem3 = i;
-												mem4 = i;
-											} else {
-												if (tmpAnz.getBadPoint() < badPoint) {
-													badPoint = tmpAnz.getBadPoint();
-													mem2 = i;
-												}
-												if (goodPoint < tmpAnz.getGoodPoint()) {
-													goodPoint = tmpAnz.getGoodPoint();
-													mem3 = i;
-												}
-												if (tmpAnz.getPointCnt() < pointCnt) {
-													pointCnt = tmpAnz.getPointCnt();
-													ownPointCnt = tmpAnz.getOwnPointCnt();
-													mem4 = i;
-												} else if (tmpAnz.getPointCnt() == pointCnt) {
-													if (ownPointCnt < tmpAnz.getOwnPointCnt()) {
-														ownPointCnt = tmpAnz.getOwnPointCnt();
-														mem4 = i;
-													}
-												}
-											}
-										}
-									}
-									if (this.mReversi.getMasuStsEna(color, this.mEdge[i].getY(), this.mEdge[i].getX()) == 2) {
-										mem = i;
-									}
-								}
-								if (mem2 != -1) {
-									if (endZone != 0) {								// 終盤なら枚数重視
-										if (mem3 != -1) {
-											mem2 = mem3;
-										}
-									} else {
-										if (mem4 != -1) {
-											mem2 = mem4;
-										}
-									}
-									mem = mem2;
-								}
+								for (int i = 0; i < kadocnt; i++) if (this.mReversi.getMasuStsEna(color, this.mEdge[i].getY(), this.mEdge[i].getX()) == 2) mem = i;
 								if (mem == -1) mem = r.nextInt(kadocnt);
-								// *** 置いても平気な角があればそこに置く*** //
+								// *** 角を取られない一つ手前なら優先的にとらせる *** //
 								for (int i = 0; i < kadocnt; i++) {
-									if (this.mReversi.checkEdge(color, this.mEdge[i].getY(), this.mEdge[i].getX()) != 0) {
-										if ((cpuflg0 == 0) && (cpuflg1 == 0) && (cpuflg2 == 0)) {
-											cpuflg3 = 1;
-											rcnt2 = i;
-										}
+									if (this.mReversi.checkEdge(color, this.mEdge[i].getY(), this.mEdge[i].getX()) != 0 && cpuflg0 == 0 && cpuflg1 == 0 && cpuflg2 == 0) {
+										cpuflg3 = 1;
+										rcnt2 = i;
 									}
 								}
 							}
-							if ((cpuflg1 == 0) && (cpuflg2 == 0) && (cpuflg0 == 0) && (cpuflg3 == 0)) {
-								rcnt2 = mem;
-							}
+							if (cpuflg1 == 0 && cpuflg2 == 0 && cpuflg0 == 0 && cpuflg3 == 0) rcnt2 = mem;
 							if (rcnt1 != 0) {
 								setY = this.mCpu[rcnt2].getY();
 								setX = this.mCpu[rcnt2].getX();
@@ -802,8 +644,8 @@ public class ReversiPlay implements Serializable
 					}
 
 					if (this.mReversi.setMasuSts(color, setY, setX) == 0) {
-						if (this.mSetting.getmType() == ReversiConst.DEF_TYPE_HARD) this.mReversi.AnalysisReversi(this.mPassEnaB, this.mPassEnaW);
 						this.sendDrawMsg(setY, setX);								// 描画
+						this.sendLastMove();
 						update = 1;
 					}
 				}
@@ -824,9 +666,7 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			マス描画更新
-	///	@fn				void drawUpdate(int assist)
-	///	@param[in]		int assist	アシスト設定
-	///	@return			ありません
+	///	@param[in]		assist	アシスト設定
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -857,9 +697,7 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			マス描画強制更新
-	///	@fn				void drawUpdateForcibly(int assist)
-	///	@param[in]		int assist	アシスト設定
-	///	@return			ありません
+	///	@param[in]		assist	アシスト設定
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -876,6 +714,9 @@ public class ReversiPlay implements Serializable
 			this.execMessage(ReversiConst.LC_MSG_ERASE_INFO_ALL, null);
 		}
 		// *** メッセージ送信 *** //
+		this.sendLastMove();
+		this.sendMoves();
+		// *** メッセージ送信 *** //
 		this.execMessage(ReversiConst.LC_MSG_CUR_COL, null);
 		// *** メッセージ送信 *** //
 		this.execMessage(ReversiConst.LC_MSG_CUR_STS, null);
@@ -883,26 +724,13 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			リセット処理
-	///	@fn				void reset()
-	///	@return			ありません
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
 	////////////////////////////////////////////////////////////////////////////////
 	public void reset()
 	{
-		this.mPassEnaB = 0;
-		this.mPassEnaW = 0;
-		if (this.mSetting.getmGameSpd() == ReversiConst.DEF_GAME_SPD_FAST) {
-			this.mSetting.setmPlayDrawInterVal(ReversiConst.DEF_GAME_SPD_FAST_VAL);					// 描画のインターバル(msec)
-			this.mSetting.setmPlayCpuInterVal(ReversiConst.DEF_GAME_SPD_FAST_VAL2);					// CPU対戦時のインターバル(msec)
-		} else if (this.mSetting.getmGameSpd() == ReversiConst.DEF_GAME_SPD_MID) {
-			this.mSetting.setmPlayDrawInterVal( ReversiConst.DEF_GAME_SPD_MID_VAL);					// 描画のインターバル(msec)
-			this.mSetting.setmPlayCpuInterVal(ReversiConst.DEF_GAME_SPD_MID_VAL2);					// CPU対戦時のインターバル(msec)
-		} else {
-			this.mSetting.setmPlayDrawInterVal(ReversiConst.DEF_GAME_SPD_SLOW_VAL);					// 描画のインターバル(msec)
-			this.mSetting.setmPlayCpuInterVal(ReversiConst.DEF_GAME_SPD_SLOW_VAL2);					// CPU対戦時のインターバル(msec)
-		}
+		this.applyGameSpd();
 
 		this.mCurColor = this.mSetting.getmPlayer();
 		if (this.mSetting.getmMode() == ReversiConst.DEF_MODE_TWO) this.mCurColor = ReversiConst.REVERSI_STS_BLACK;
@@ -916,13 +744,13 @@ public class ReversiPlay implements Serializable
 				ReversiPoint pInfo = this.mReversi.getPoint(ReversiConst.REVERSI_STS_BLACK, r.nextInt(pCnt));
 				if (pInfo != null) {
 					this.mReversi.setMasuSts(ReversiConst.REVERSI_STS_BLACK, pInfo.getY(), pInfo.getX());
-					if (this.mSetting.getmType() == ReversiConst.DEF_TYPE_HARD) this.mReversi.AnalysisReversi(this.mPassEnaB, this.mPassEnaW);
 				}
 			}
 		}
 
 		this.mPlayLock = 1;
 		this.mGameEndSts = 0;
+		this.mUndone = false;
 
 		this.drawUpdateForcibly(this.mSetting.getmAssist());
 
@@ -933,7 +761,6 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			ゲーム終了アニメーション
-	///	@fn				int gameEndAnimExec()
 	///	@return			ウェイト時間
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
@@ -963,6 +790,7 @@ public class ReversiPlay implements Serializable
 			}
 			// *** メッセージ送信 *** //
 			this.execMessage(ReversiConst.LC_MSG_ERASE_ALL, null);
+			this.sendLastMove();
 
 			// *** マス描画 *** //
 			int bCnt2, wCnt2, bEnd, wEnd;
@@ -999,11 +827,135 @@ public class ReversiPlay implements Serializable
 	}
 
 	////////////////////////////////////////////////////////////////////////////////
+	///	@brief			最後の着手位置を送信。終了アニメーションは石を並べ替えるので、そのあとは位置なし(-1)
+	////////////////////////////////////////////////////////////////////////////////
+	private void sendLastMove()
+	{
+		int y = -1;
+		int x = -1;
+		if (!(this.ended() && this.mSetting.getmEndAnim() == ReversiConst.DEF_END_ANIM_ON) && this.mReversi.getHistoryCnt() > 0) {
+			ReversiPoint point = this.mReversi.getHistory(this.mReversi.getHistoryCnt() - 1).getPoint();
+			y = point.getY();
+			x = point.getX();
+		}
+		if (this.mDelegate != null) this.mCallbacks.getFuncs().add(this.mDelegate.LastMove(y, x));
+	}
+
+	/// @brief 着手の一覧と、待ったができるかを送信
+	private void sendMoves()
+	{
+		StringBuilder moves = new StringBuilder();
+		for (int i = 0; i < this.mReversi.getHistoryCnt(); i++) {
+			ReversiHistory history = this.mReversi.getHistory(i);
+			if (moves.length() > 0) moves.append(' ');
+			moves.append(history.getColor()).append((char) ('a' + history.getPoint().getX())).append(history.getPoint().getY() + 1);
+		}
+		if (this.mDelegate != null) this.mCallbacks.getFuncs().add(this.mDelegate.Moves(moves.toString(), this.movesToKeep() >= 0));
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
+	/// @brief 設定と着手から進行中の対局を復元。続けられない値なら IllegalArgumentException
+	/// @param[in] setting 対局設定
+	/// @param[in] moves 着手 {y, x} の一覧
+	/// @param[in] undone 待ったを使ったか
+	/// @return 復元した対局
+	public static ReversiPlay restore(ReversiSetting setting, int[][] moves, boolean undone)
+	{
+		if (!setting.checkValues()) throw new IllegalArgumentException("invalid setting");
+		ReversiPlay play = new ReversiPlay();
+		play.mSetting = setting;
+		play.applyGameSpd();
+		play.mReversi.setMasuCnt(setting.getmMasuCnt());
+		int turn = play.replay(moves);
+		if (turn == ReversiConst.REVERSI_STS_NONE) throw new IllegalArgumentException("illegal move");
+		// 進行中の対局では、応答のあとの手番の色は必ず打てる
+		if (play.mReversi.getColorEna(turn) != 0) throw new IllegalArgumentException("ended game");
+		if (setting.getmMode() == ReversiConst.DEF_MODE_ONE && turn != setting.getmPlayer()) throw new IllegalArgumentException("turn of the CPU");
+		play.mCurColor = turn;
+		play.mUndone = undone;
+		return play;
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
+	/// @brief 着手一覧を返す
+	/// @return 着手 {y, x} の一覧
+	public int[][] moves()
+	{
+		int count = this.mReversi.getHistoryCnt();
+		int[][] result = new int[count][2];
+		for (int i = 0; i < count; i++) {
+			ReversiPoint point = this.mReversi.getHistory(i).getPoint();
+			result[i][0] = point.getY();
+			result[i][1] = point.getX();
+		}
+		return result;
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
+	/// @brief 待ったのあとに残す手数を返す
+	/// @return 残す手数。戻せないときは -1
+	private int movesToKeep()
+	{
+		int count = this.mReversi.getHistoryCnt();
+		if (this.ended()) return -1;
+		if (this.mSetting.getmMode() == ReversiConst.DEF_MODE_TWO) return count - 1;
+		for (int i = count - 1; i >= 0; i--) {
+			if (this.mReversi.getHistory(i).getColor() == this.mCurColor) return i;
+		}
+		return -1;
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
+	/// @brief 最初の盤から着手を打ち直す
+	/// @param[in] moves 着手 {y, x} の一覧
+	/// @return 次の手番。打てない手があれば REVERSI_STS_NONE
+	private int replay(int[][] moves)
+	{
+		this.mReversi.reset();
+		int color = ReversiConst.REVERSI_STS_BLACK;
+		for (int[] move : moves) {
+			if (this.mReversi.setMasuSts(color, move[0], move[1]) != 0) return ReversiConst.REVERSI_STS_NONE;
+			int next = color == ReversiConst.REVERSI_STS_BLACK ? ReversiConst.REVERSI_STS_WHITE : ReversiConst.REVERSI_STS_BLACK;
+			// 相手に置ける場所がなければ、同じ色が続けて打つ
+			if (this.mReversi.getColorEna(next) == 0) color = next;
+		}
+		return color;
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
+	/// @brief 待った。二人対戦は 1 手、CPU 対戦は自分の番まで戻して描き直す
+	public void undo()
+	{
+		int keep = this.movesToKeep();
+		if (keep >= 0) {
+			this.mCurColor = this.replay(Arrays.copyOf(this.moves(), keep));
+			this.mUndone = true;
+		}
+		this.redraw();
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
+	/// @brief プレイヤーの着手を進め、着手の一覧を送信
+	/// @param[in] y Y 座標
+	/// @param[in] x X 座標
+	public void play(int y, int x)
+	{
+		this.reversiPlay(y, x);
+		this.sendMoves();
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
+	/// @brief この対局で待ったを使ったかを返す
+	/// @return 使ったなら true
+	public boolean undone()
+	{
+		return this.mUndone;
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			描画メッセージ送信
-	///	@fn				void sendDrawMsg(int y, int x)
-	///	@param[in]		int y			Y座標
-	///	@param[in]		int x			X座標
-	///	@return			ありません
+	///	@param[in]		y			Y座標
+	///	@param[in]		x			X座標
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -1019,10 +971,8 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			情報描画メッセージ送信
-	///	@fn				void sendDrawInfoMsg(int y, int x)
-	///	@param[in]		int y			Y座標
-	///	@param[in]		int x			X座標
-	///	@return			ありません
+	///	@param[in]		y			Y座標
+	///	@param[in]		x			X座標
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -1038,10 +988,8 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			メッセージ
-	///	@fn				void execMessage(int what, Object obj)
-	///	@param[in]		int what
-	///	@param[in]		Object obj
-	///	@return			ありません
+	///	@param[in]		what	メッセージ種別
+	///	@param[in]		obj	メッセージ値
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -1133,10 +1081,8 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			メッセージダイアログ
-	///	@fn				void ViewMsgDlgLocal(String title , String msg)
-	///	@param[in]		String title	タイトル
-	///	@param[in]		String msg		メッセージ
-	///	@return			ありません
+	///	@param[in]		title	タイトル
+	///	@param[in]		msg		メッセージ
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -1148,13 +1094,11 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			1マス描画
-	///	@fn				void DrawSingleLocal(int y, int x, int sts, int bk, String text)
-	///	@param[in]		int y		Y座標
-	///	@param[in]		int x		X座標
-	///	@param[in]		int sts		ステータス
-	///	@param[in]		int bk		背景
-	///	@param[in]		String text	テキスト
-	///	@return			ありません
+	///	@param[in]		y		Y座標
+	///	@param[in]		x		X座標
+	///	@param[in]		sts		ステータス
+	///	@param[in]		bk		背景
+	///	@param[in]		text	テキスト
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -1166,9 +1110,7 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			現在の色メッセージ
-	///	@fn				void CurColMsgLocal(String text)
-	///	@param[in]		String text	テキスト
-	///	@return			ありません
+	///	@param[in]		text	テキスト
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -1180,9 +1122,7 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			現在のステータスメッセージ
-	///	@fn				void CurStsMsgLocal(String text)
-	///	@param[in]		String text	テキスト
-	///	@return			ありません
+	///	@param[in]		text	テキスト
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///
@@ -1194,9 +1134,7 @@ public class ReversiPlay implements Serializable
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			ウェイト
-	///	@fn				void WaitLocal(int time)
-	///	@param[in]		int time	ウェイト時間(msec)
-	///	@return			ありません
+	///	@param[in]		time	ウェイト時間(msec)
 	///	@author			Yuta Yoshinaga
 	///	@date			2018.04.01
 	///

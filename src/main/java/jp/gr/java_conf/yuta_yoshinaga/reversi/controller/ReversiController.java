@@ -8,19 +8,19 @@
 ///
 /// (c) 2020 Yuta Yoshinaga.
 ///
-/// - 本ソフトウェアの一部又は全てを無断で複写複製（コピー）することは、
-///   著作権侵害にあたりますので、これを禁止します。
-/// - 本製品の使用に起因する侵害または特許権その他権利の侵害に関しては
-///   当方は一切その責任を負いません。
+/// Released under the MIT License. See the LICENSE file for details.
 ///
 ////////////////////////////////////////////////////////////////////////////////
 
 package jp.gr.java_conf.yuta_yoshinaga.reversi.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -37,149 +37,115 @@ import net.arnx.jsonic.JSON;
 ////////////////////////////////////////////////////////////////////////////////
 ///	@class		ReversiController
 ///	@brief		リバーシコントローラークラス
-///
 ////////////////////////////////////////////////////////////////////////////////
 @RestController
 public class ReversiController implements ReversiPlayInterface {
-
 	@Autowired
-	ReversiService service;//!< リバーシサービスクラス
+	ReversiService service;	//!< リバーシサービスクラス
 
 	////////////////////////////////////////////////////////////////////////////////
-	///	@brief			リバーシ設定反映
-	///	@fn				ResJson setSetting(HttpServletRequest request)
-	///	@param[in]		HttpServletRequest request
-	///	@return			ResJson
-	///	@author			Yuta Yoshinaga
-	///	@date			2020.02.22
-	///
+	///	@brief			フロントコントローラー
+	///	@param[in]	request HTTPリクエスト
+	///	@param[in,out]	servletResponse HTTPレスポンス。対局の cookie を入れる
+	///	@return			JSON 応答
 	////////////////////////////////////////////////////////////////////////////////
-	@PostMapping("/set-setting")
-	public ResJson setSetting(HttpServletRequest request) {
-		// ユーザー全件取得
-		String para = request.getParameter("para");
-		ReversiSetting setting = JSON.decode(para, ReversiSetting.class);
-		ReversiPlay rvPlay = getRvPlay(request);
-		ResJson resJson = service.setSetting(rvPlay, setting);
-		setRvPlay(request, rvPlay);
-		resJson.setCallbacks(rvPlay.getmCallbacks());
-		return resJson;
-	}
-
-	////////////////////////////////////////////////////////////////////////////////
-	///	@brief			リバーシリセット
-	///	@fn				ResJson reset(HttpServletRequest request)
-	///	@param[in]		HttpServletRequest request
-	///	@return			ResJson
-	///	@author			Yuta Yoshinaga
-	///	@date			2020.02.22
-	///
-	////////////////////////////////////////////////////////////////////////////////
-	@PostMapping("/reset")
-	public ResJson reset(HttpServletRequest request) {
-		ReversiPlay rvPlay = getRvPlay(request);
-		ResJson resJson = service.reset(rvPlay);
-		setRvPlay(request, rvPlay);
-		resJson.setCallbacks(rvPlay.getmCallbacks());
-		return resJson;
-	}
-
-	////////////////////////////////////////////////////////////////////////////////
-	///	@brief			リバーシプレイ
-	///	@fn				ResJson reversiPlay(HttpServletRequest request)
-	///	@param[in]		HttpServletRequest request
-	///	@return			ResJson
-	///	@author			Yuta Yoshinaga
-	///	@date			2020.02.22
-	///
-	////////////////////////////////////////////////////////////////////////////////
-	@PostMapping("/reversi-play")
-	public ResJson reversiPlay(HttpServletRequest request) {
-		String y = request.getParameter("y");
-		String x = request.getParameter("x");
-		ReversiPlay rvPlay = getRvPlay(request);
-		ResJson resJson = service.reversiPlay(rvPlay, Integer.parseInt(y), Integer.parseInt(x));
-		setRvPlay(request, rvPlay);
-		resJson.setCallbacks(rvPlay.getmCallbacks());
-		return resJson;
-	}
-
-	////////////////////////////////////////////////////////////////////////////////
-	///	@brief			リバーシプレイインスタンス取得
-	///	@fn				ReversiPlay getRvPlay(HttpServletRequest request)
-	///	@param[in]		HttpServletRequest request
-	///	@return			ReversiPlay
-	///	@author			Yuta Yoshinaga
-	///	@date			2020.02.22
-	///
-	////////////////////////////////////////////////////////////////////////////////
-	private ReversiPlay getRvPlay(HttpServletRequest request) {
-		HttpSession session = request.getSession(true);
-		ReversiPlay rvPlay = null;
-		if (session.isNew()) {
-			// *** 初めてのアクセス *** //
-			rvPlay = new ReversiPlay();
-			rvPlay.setmDelegate(new ReversiPlayDelegate((ReversiPlayInterface) this));
-			session.setAttribute("rvPlay", rvPlay);
-		} else {
-			rvPlay = (ReversiPlay) session.getAttribute("rvPlay");
-		}
+	@PostMapping("/FrontController")
+	public ResponseEntity<ResJson> frontController(HttpServletRequest request, HttpServletResponse servletResponse) {
+		ResJson response = new ResJson();
+		response.setAuth("");
+		response.setCallbacks(new CallbacksJson());
+		String func = request.getParameter("func");
+		HttpSession session = request.getSession(false);
+		ReversiPlay rvPlay = session == null ? null : (ReversiPlay) session.getAttribute("rvPlay");
 		if (rvPlay == null) {
-			rvPlay = new ReversiPlay();
-			rvPlay.setmDelegate(new ReversiPlayDelegate((ReversiPlayInterface) this));
-			session.setAttribute("rvPlay", rvPlay);
+			rvPlay = GameCookie.read(request);
+			if (rvPlay != null) rvPlay.setmDelegate(new ReversiPlayDelegate(this));
 		}
-		rvPlay.setmCallbacks(new CallbacksJson());
-		return rvPlay;
+
+		ReversiSetting setting = null;
+		boolean resume = "resume".equals(func) && rvPlay != null;
+		if ("setSetting".equals(func) || "resume".equals(func)) {
+			setting = decodeSetting(request.getParameter("para"));
+			if (setting == null || !setting.checkValues()) return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+			if (rvPlay == null) {
+				rvPlay = new ReversiPlay();
+				rvPlay.setmDelegate(new ReversiPlayDelegate(this));
+			}
+		} else if (!"redraw".equals(func) && !"undo".equals(func) && !"reset".equals(func) && !"reversiPlay".equals(func)) {
+			return ResponseEntity.ok(response);
+		} else if (rvPlay == null) {
+			return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+		}
+		// 2 つのタブが同じ対局に同時に命令を送ると対局が壊れるため、1 つずつ処理する
+		synchronized (rvPlay) {
+			rvPlay.setmCallbacks(new CallbacksJson());
+			switch (func) {
+				case "redraw" -> service.redraw(rvPlay);
+				case "undo" -> service.undo(rvPlay);
+				case "reset" -> service.reset(rvPlay);
+				case "reversiPlay" -> service.play(rvPlay, parseCoordinate(request.getParameter("y")), parseCoordinate(request.getParameter("x")));
+				default -> service.startOrResume(rvPlay, setting, resume);
+			}
+			request.getSession(true).setAttribute("rvPlay", rvPlay);
+			GameCookie.write(request, servletResponse, rvPlay);
+			response.setCallbacks(rvPlay.getmCallbacks());
+		}
+		response.setAuth("[SUCCESS]");
+		return ResponseEntity.ok(response);
 	}
 
 	////////////////////////////////////////////////////////////////////////////////
-	///	@brief			リバーシプレイインスタンスセッション保存
-	///	@fn				void setRvPlay(HttpServletRequest request, ReversiPlay rvPlay)
-	///	@param[in]		HttpServletRequest request
-	///	@param[in]		ReversiPlay rvPlay
-	///	@return			ありません
-	///	@author			Yuta Yoshinaga
-	///	@date			2020.02.22
-	///
+	///	@brief			設定文字列を解析
+	///	@param[in]	para 設定JSON
+	///	@return			設定。解析できない場合は null
 	////////////////////////////////////////////////////////////////////////////////
-	private void setRvPlay(HttpServletRequest request, ReversiPlay rvPlay) {
-		HttpSession session = request.getSession(true);
-		session.setAttribute("rvPlay", rvPlay);
+	private ReversiSetting decodeSetting(String para) {
+		if (para == null || para.trim().isEmpty()) return null;
+		try {
+			return JSON.decode(para, ReversiSetting.class);
+		} catch (RuntimeException exception) {
+			return null;
+		}
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
+	///	@brief			座標パラメータを整数に変換
+	///	@param[in]	value 座標文字列
+	///	@return			整数に変換できない場合は -1
+	////////////////////////////////////////////////////////////////////////////////
+	private int parseCoordinate(String value) {
+		try {
+			return Integer.parseInt(value);
+		} catch (NumberFormatException exception) {
+			return -1;
+		}
 	}
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			メッセージダイアログ
-	///	@fn				FuncsJson ViewMsgDlg(String title , String msg)
-	///	@param[in]		String title	タイトル
-	///	@param[in]		String msg		メッセージ
+	///	@param[in]	title タイトル
+	///	@param[in]	msg メッセージ
 	///	@return			FuncsJson
-	///	@author			Yuta Yoshinaga
-	///	@date			2018.04.01
-	///
 	////////////////////////////////////////////////////////////////////////////////
+	@Override
 	public FuncsJson ViewMsgDlg(String title, String msg) {
 		FuncsJson funcs = new FuncsJson();
 		funcs.setFunc("ViewMsgDlg");
 		funcs.setParam1(title);
 		funcs.setParam2(msg);
-		System.out.println("ViewMsgDlg title = " + title + " msg = " + msg);
 		return funcs;
 	}
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			1マス描画
-	///	@fn				CallbacksJson DrawSingle(int y, int x, int sts, int bk, String text)
-	///	@param[in]		int y		Y座標
-	///	@param[in]		int x		X座標
-	///	@param[in]		int sts		ステータス
-	///	@param[in]		int bk		背景
-	///	@param[in]		String text	テキスト
+	///	@param[in]	y Y座標
+	///	@param[in]	x X座標
+	///	@param[in]	sts ステータス
+	///	@param[in]	bk 背景
+	///	@param[in]	text テキスト
 	///	@return			FuncsJson
-	///	@author			Yuta Yoshinaga
-	///	@date			2018.04.01
-	///
 	////////////////////////////////////////////////////////////////////////////////
+	@Override
 	public FuncsJson DrawSingle(int y, int x, int sts, int bk, String text) {
 		FuncsJson funcs = new FuncsJson();
 		funcs.setFunc("DrawSingle");
@@ -188,58 +154,92 @@ public class ReversiController implements ReversiPlayInterface {
 		funcs.setParam3(String.valueOf(sts));
 		funcs.setParam4(String.valueOf(bk));
 		funcs.setParam5(text);
-		System.out.println("DrawSingle y = " + y + " x = " + x + " sts = " + sts + " bk = " + bk + " text = " + text);
 		return funcs;
 	}
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			現在の色メッセージ
-	///	@fn				FuncsJson CurColMsg(String text)
-	///	@param[in]		String text	テキスト
+	///	@param[in]	text テキスト
 	///	@return			FuncsJson
-	///	@author			Yuta Yoshinaga
-	///	@date			2018.04.01
-	///
 	////////////////////////////////////////////////////////////////////////////////
+	@Override
 	public FuncsJson CurColMsg(String text) {
 		FuncsJson funcs = new FuncsJson();
 		funcs.setFunc("CurColMsg");
 		funcs.setParam1(text);
-		System.out.println("CurColMsg text = " + text);
 		return funcs;
 	}
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			現在のステータスメッセージ
-	///	@fn				FuncsJson CurStsMsg(String text)
-	///	@param[in]		String text	テキスト
+	///	@param[in]	text テキスト
 	///	@return			FuncsJson
-	///	@author			Yuta Yoshinaga
-	///	@date			2018.04.01
-	///
 	////////////////////////////////////////////////////////////////////////////////
+	@Override
 	public FuncsJson CurStsMsg(String text) {
 		FuncsJson funcs = new FuncsJson();
 		funcs.setFunc("CurStsMsg");
 		funcs.setParam1(text);
-		System.out.println("CurStsMsg text = " + text);
 		return funcs;
 	}
 
 	////////////////////////////////////////////////////////////////////////////////
 	///	@brief			ウェイト
-	///	@fn				FuncsJson Wait(int time)
-	///	@param[in]		int time	ウェイト時間(msec)
+	///	@param[in]	time ウェイト時間(msec)
 	///	@return			FuncsJson
-	///	@author			Yuta Yoshinaga
-	///	@date			2018.04.01
-	///
 	////////////////////////////////////////////////////////////////////////////////
+	@Override
 	public FuncsJson Wait(int time) {
 		FuncsJson funcs = new FuncsJson();
 		funcs.setFunc("Wait");
 		funcs.setParam1(String.valueOf(time));
-		System.out.println("Wait time = " + time);
+		return funcs;
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
+	///	@brief			最後の着手位置
+	///	@param[in]	y Y座標
+	///	@param[in]	x X座標
+	///	@return			FuncsJson
+	////////////////////////////////////////////////////////////////////////////////
+	@Override
+	public FuncsJson LastMove(int y, int x) {
+		FuncsJson funcs = new FuncsJson();
+		funcs.setFunc("LastMove");
+		funcs.setParam1(String.valueOf(y));
+		funcs.setParam2(String.valueOf(x));
+		return funcs;
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
+	///	@brief			着手の一覧
+	///	@param[in]	moves 着手の一覧
+	///	@param[in]	canUndo 待ったができるか
+	///	@return			FuncsJson
+	////////////////////////////////////////////////////////////////////////////////
+	@Override
+	public FuncsJson Moves(String moves, boolean canUndo) {
+		FuncsJson funcs = new FuncsJson();
+		funcs.setFunc("Moves");
+		funcs.setParam1(moves);
+		funcs.setParam2(canUndo ? "1" : "");
+		return funcs;
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
+	///	@brief			対局結果
+	///	@param[in]	winner 勝者の色。引き分けは 0
+	///	@param[in]	player プレイヤーの色
+	///	@param[in]	level CPU の強さ
+	///	@return			FuncsJson
+	////////////////////////////////////////////////////////////////////////////////
+	@Override
+	public FuncsJson GameResult(int winner, int player, int level) {
+		FuncsJson funcs = new FuncsJson();
+		funcs.setFunc("GameResult");
+		funcs.setParam1(String.valueOf(winner));
+		funcs.setParam2(String.valueOf(player));
+		funcs.setParam3(String.valueOf(level));
 		return funcs;
 	}
 
