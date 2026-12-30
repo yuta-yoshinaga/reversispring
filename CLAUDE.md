@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a Spring Boot Reversi web app. It uses Java 25, Spring Boot 4.2, Maven, and JUnit 5. The browser calls three POST endpoints and receives JSON callbacks to run in the browser.
+This is a Spring Boot Reversi web app. It uses Java 25, Spring Boot 4.2, Maven, and JUnit 5. The browser sends commands to `POST /FrontController` and receives JSON callbacks to run in the browser.
 
 ## Requirements
 
@@ -17,6 +17,8 @@ scripts/mvn.sh <args>
 scripts/smoke-image.sh <image>
 scripts/shared-hooks.sh sync <sha>
 scripts/shared-hooks.sh check
+scripts/shared-page.sh sync <tag>
+scripts/shared-page.sh check # needs network
 scripts/hooks-test.sh # after changing .claude/ or .agents/
 scripts/check.sh     # Java and hook tests in parallel
 ```
@@ -24,15 +26,17 @@ scripts/check.sh     # Java and hook tests in parallel
 ## Architecture
 
 - `src/main/java/jp/gr/java_conf/yuta_yoshinaga/reversi/` contains `ReversispringApplication`, the controller and service, and model classes for rules, play, settings, and JSON callbacks.
-- `ReversiController` handles `POST /set-setting` (`para` is JSON), `/reset`, and `/reversi-play` (`y` and `x`). `src/main/resources/static/js/func.js` calls these endpoints.
+- `ReversiController` handles `POST /FrontController`; `func` selects `setSetting`, `resume`, `reset`, `reversiPlay`, `undo`, or `redraw`. It answers 400 for invalid settings and 409 when there is no game. The contract is `docs/page-server-contract.md` in reversigo.
+- `CrossSiteFilter` answers commands from other sites with 403. `NoCacheFilter` makes browsers check every file.
+- `src/main/resources/static/` is a copy of the page of reversigo at the tag in `scripts/shared-page.version`, and CI compares them. Do not edit it here: change reversigo, then run `scripts/shared-page.sh sync <tag>`. `shared-page-update.yml` opens a PR for a new release every Monday.
 - `ResJson` carries callbacks for the browser to run. `ReversiController` implements `ReversiPlayInterface`; `ReversiPlay` calls it through `ReversiPlayDelegate`.
-- The HTTP session attribute `rvPlay` holds the `ReversiPlay` board. There is no restart recovery.
+- The HTTP session attribute `rvPlay` holds the `ReversiPlay` board. After a restart, `GameCookie` replays the moves from the `reversi-game` cookie. Ended games are not kept in the cookie. When changing its format, increment the version and keep reading the previous one.
 - CPU moves use `java.util.Random`. Tests can replace it with `ReversiPlay.setR`. Tests can set a board directly with `Reversi.setMasuStsForcibly`.
 
 ## Testing
 
 - Tests are in `src/test/java/jp/gr/java_conf/yuta_yoshinaga/reversi/test/`, package `jp.gr.java_conf.yuta_yoshinaga.reversi.test`. `ReversispringApplicationTests` only checks context startup.
-- There are currently 208 tests. `ReversiControllerTest` covers the first request of a session; the service has no tests of its own. New test classes must end in `Test.java`. Surefire fails the build when it finds no tests. Existing `flag = false; if (cond) flag = true; assertTrue(flag);` tests do fail when the condition is false, but new tests should use `assertEquals` to show expected and actual values. Aim for at least 80% line coverage for each changed model class; do not lower the target.
+- `ReversiControllerTest` checks the replies that the shared page relies on; the service has no tests of its own. New test classes must end in `Test.java`. Surefire fails the build when it finds no tests. Existing `flag = false; if (cond) flag = true; assertTrue(flag);` tests do fail when the condition is false, but new tests should use `assertEquals` to show expected and actual values. Aim for at least 80% line coverage for each changed model class; do not lower the target.
 
 ## File care
 
@@ -41,7 +45,7 @@ scripts/check.sh     # Java and hook tests in parallel
 
 ## Git workflow
 
-- `develop` is the default branch and PR target. Required PR checks are `Hook Tests`, `Java Tests`, and `Deploy Image` from `.github/workflows/ci.yml`.
+- `develop` is the default branch and PR target. Required PR checks are `Hook Tests`, `Java Tests`, `Deploy Image`, and `Shared Page` from `.github/workflows/ci.yml`.
 - Renovate opens PRs against `develop` every Monday from 00:00 to 09:00 Asia/Tokyo, waits 7 days after release, and does not automerge. Major `eclipse-temurin` and `maven` image updates are disabled because they also require changes to `pom.xml` and `scripts/mvn.sh`. `release-tag.yml` updates are grouped separately because PR checks cannot verify them.
 - When Java or `pom.xml` is staged, the commit hook runs tests. Stage with `git add`, then run `git commit` by itself.
 - `dele-receipt` checks Go and frontend only; use `scripts/check.sh` for Java and hook checks.
