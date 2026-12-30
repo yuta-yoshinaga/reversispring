@@ -3,7 +3,6 @@
 .claude
 .agents
 .gemini
-.mvn
 docs
 Doxygen
 target
