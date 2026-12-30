@@ -373,6 +373,25 @@ class ReversiControllerTest {
 	}
 
 	@Test
+	void secureHeadersAreSetOnPagesAndCommands() throws Exception {
+		for (String path : new String[] { "/", "/js/func.js" }) {
+			MockHttpServletResponse response = mvc.perform(MockMvcRequestBuilders.get(path)).andReturn().getResponse();
+			assertEquals("nosniff", response.getHeader("X-Content-Type-Options"));
+			assertEquals("same-origin", response.getHeader("Referrer-Policy"));
+		}
+		MockHttpServletResponse success = mvc.perform(MockMvcRequestBuilders.post("/FrontController").session(session)
+				.param("func", "setSetting").param("para", PARA)).andReturn().getResponse();
+		assertEquals(200, success.getStatus());
+		assertEquals("nosniff", success.getHeader("X-Content-Type-Options"));
+		assertEquals("same-origin", success.getHeader("Referrer-Policy"));
+		MockHttpServletResponse forbidden = mvc.perform(MockMvcRequestBuilders.post("/FrontController").session(session)
+				.header("Sec-Fetch-Site", "cross-site").param("func", "setSetting").param("para", PARA)).andReturn().getResponse();
+		assertEquals(403, forbidden.getStatus());
+		assertEquals("nosniff", forbidden.getHeader("X-Content-Type-Options"));
+		assertEquals("same-origin", forbidden.getHeader("Referrer-Policy"));
+	}
+
+	@Test
 	void commandsFromOtherSitesAreForbidden() throws Exception {
 		post("func", "setSetting", "para", PARA);
 		Object game = session.getAttribute("rvPlay");

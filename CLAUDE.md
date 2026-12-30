@@ -27,7 +27,7 @@ scripts/check.sh     # Java and hook tests in parallel
 
 - `src/main/java/jp/gr/java_conf/yuta_yoshinaga/reversi/` contains `ReversispringApplication`, the controller and service, and model classes for rules, play, settings, and JSON callbacks.
 - `ReversiController` handles `POST /FrontController`; `func` selects `setSetting`, `resume`, `reset`, `reversiPlay`, `undo`, or `redraw`. It answers 400 for invalid settings and 409 when there is no game. The contract is `docs/page-server-contract.md` in reversigo.
-- `CrossSiteFilter` answers commands from other sites with 403. `NoCacheFilter` makes browsers check every file.
+- `CrossSiteFilter` answers commands from other sites with 403. `NoCacheFilter` makes browsers check every file. `SecureHeadersFilter` sets content type and referrer protection headers before other filters run.
 - `src/main/resources/static/` is a copy of the page of reversigo at the tag in `scripts/shared-page.version`, and CI compares them. Do not edit it here: change reversigo, then run `scripts/shared-page.sh sync <tag>`. `shared-page-update.yml` opens a PR for a new release every Monday.
 - `ResJson` carries callbacks for the browser to run. `ReversiController` implements `ReversiPlayInterface`; `ReversiPlay` calls it through `ReversiPlayDelegate`.
 - The HTTP session attribute `rvPlay` holds the `ReversiPlay` board. After a restart, `GameCookie` replays the moves from the `reversi-game` cookie. Ended games are not kept in the cookie. When changing its format, increment the version and keep reading the previous one.
