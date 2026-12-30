@@ -1,12 +1,14 @@
-FROM maven:3-eclipse-temurin-8@sha256:828a9894009a9f6b62389a1b9b830f5202ec0ec3c5e188da0b0ab2562567afb8 AS build
+FROM maven:3-eclipse-temurin-25@sha256:76d19431f9ac48f100fc7b0ba10590c643816dfbe302edc8edeca954c4772cbd AS build
 
 WORKDIR /build
 COPY pom.xml ./
 RUN mvn -B -ntp dependency:go-offline
 COPY src/ ./src/
-RUN mvn -B -ntp package -DskipTests
+# Without a build time, every file in the JAR is dated 1980. Tomcat makes ETags from
+# size and date, so browsers would keep an old file when a new one has the same size.
+RUN mvn -B -ntp package -DskipTests -Dproject.build.outputTimestamp=$(date +%s)
 
-FROM eclipse-temurin:8-jre-alpine@sha256:92c08da6dd529a45c4f1a215460ba77f9c8e788df118d79c998963f0440af06f
+FROM eclipse-temurin:25-jre-alpine@sha256:69c2a26e9894016e274c880fa542956d005b3755f84db765145185e87405bd89
 
 RUN addgroup -S reversi && adduser -S -G reversi reversi \
     && mkdir -p /app/work \

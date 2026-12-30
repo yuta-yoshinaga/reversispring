@@ -41,16 +41,6 @@
       "groupSlug": "release-actions"
     },
     {
-      "description": "Spring Boot 3 needs Java 17",
-      "matchPackageNames": [
-        "org.springframework.boot:**"
-      ],
-      "matchUpdateTypes": [
-        "major"
-      ],
-      "enabled": false
-    },
-    {
       "description": "A new JDK line also changes pom.xml and scripts/mvn.sh",
       "matchDatasources": [
         "docker"

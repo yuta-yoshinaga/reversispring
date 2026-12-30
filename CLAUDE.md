@@ -2,11 +2,11 @@
 
 ## Overview
 
-This is a Spring Boot Reversi web app. It uses Java 8, Spring Boot 2.2.4.RELEASE, Maven, and JUnit 5. The browser calls three POST endpoints and receives JSON callbacks to run in the browser.
+This is a Spring Boot Reversi web app. It uses Java 25, Spring Boot 4.2, Maven, and JUnit 5. The browser calls three POST endpoints and receives JSON callbacks to run in the browser.
 
 ## Requirements
 
-- Host requirements are Docker, `jq`, and Python 3; `scripts/mvn.sh` runs Maven in `maven:3-eclipse-temurin-8`.
+- Host requirements are Docker, `jq`, and Python 3; `scripts/mvn.sh` runs Maven in `maven:3-eclipse-temurin-25`.
 - Maven dependencies use `~/.cache/reversispring` or the `XDG_CACHE_HOME` cache root. The first run may take time while dependencies download.
 
 ## Commands
@@ -42,7 +42,7 @@ scripts/check.sh     # Java and hook tests in parallel
 ## Git workflow
 
 - `develop` is the default branch and PR target. Required PR checks are `Hook Tests`, `Java Tests`, and `Deploy Image` from `.github/workflows/ci.yml`.
-- Renovate opens PRs against `develop` every Monday from 00:00 to 09:00 Asia/Tokyo, waits 7 days after release, and does not automerge. Spring Boot major updates are disabled because Spring Boot 3 needs Java 17. Major `eclipse-temurin` and `maven` image updates are disabled because they also require changes to `pom.xml` and `scripts/mvn.sh`. `release-tag.yml` updates are grouped separately because PR checks cannot verify them.
+- Renovate opens PRs against `develop` every Monday from 00:00 to 09:00 Asia/Tokyo, waits 7 days after release, and does not automerge. Major `eclipse-temurin` and `maven` image updates are disabled because they also require changes to `pom.xml` and `scripts/mvn.sh`. `release-tag.yml` updates are grouped separately because PR checks cannot verify them.
 - When Java or `pom.xml` is staged, the commit hook runs tests. Stage with `git add`, then run `git commit` by itself.
 - `dele-receipt` checks Go and frontend only; use `scripts/check.sh` for Java and hook checks.
 - Render runs the root Dockerfile in one service: `master` deploys to `reversispring`. There is no development service because the free plan allows 25 services, so check `develop` with the image below before a release. Build Filters are `Dockerfile`, `.dockerignore`, `pom.xml`, and `src/**`; a push that changes only other files does not deploy. Add files here and to the filter list when the image starts using them.
@@ -58,7 +58,7 @@ Use Conventional Commits: `<type>[optional scope]: <description>`. Use a short, 
 - Keep changes focused and find the cause of a bug.
 - Add or update unit tests with implementation changes.
 - Keep tests deterministic and compare expected values directly.
-- Write Java compatible with Java 8.
+- Write Java compatible with Java 25.
 
 ## Skill routing
 
