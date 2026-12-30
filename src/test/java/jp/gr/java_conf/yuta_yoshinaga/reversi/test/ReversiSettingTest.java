@@ -6,12 +6,9 @@
 ///	$Version:		$
 ///	$Revision:		$
 ///
-/// Copyright (c) 2018 Yuta Yoshinaga. All Rights reserved.
+/// (c) 2018 Yuta Yoshinaga.
 ///
-/// - 本ソフトウェアの一部又は全てを無断で複写複製（コピー）することは、
-///   著作権侵害にあたりますので、これを禁止します。
-/// - 本製品の使用に起因する侵害または特許権その他権利の侵害に関しては
-///   当社は一切その責任を負いません。
+/// Released under the MIT License. See the LICENSE file for details.
 ///
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -302,6 +299,128 @@ class ReversiSettingTest extends ReversiSetting
 		boolean flag = false;
 		if(tgt.equals("#444444"))	flag = true;
 		assertTrue(flag);
+	}
+
+	@Test
+	void checkValuesValidatesEveryAllowedRange() {
+		ReversiSetting setting = new ReversiSetting();
+		setting.reset();
+		assertTrue(setting.checkValues());
+		setting.setmMasuCntMenu(-1);
+		setting.setmPlayCpuInterVal(-1);
+		setting.setmPlayDrawInterVal(-1);
+		assertTrue(setting.checkValues());
+
+		setting.setmMode(-1);
+		assertFalse(setting.checkValues());
+		setting.setmMode(ReversiConst.DEF_MODE_ONE);
+		assertTrue(setting.checkValues());
+		setting.setmMode(ReversiConst.DEF_MODE_TWO);
+		assertTrue(setting.checkValues());
+		setting.setmMode(2);
+		assertFalse(setting.checkValues());
+		setting.setmMode(ReversiConst.DEF_MODE_ONE);
+
+		setting.setmType(ReversiConst.DEF_TYPE_EASY - 1);
+		assertFalse(setting.checkValues());
+		setting.setmType(ReversiConst.DEF_TYPE_EASY);
+		assertTrue(setting.checkValues());
+		setting.setmType(ReversiConst.DEF_TYPE_HARD);
+		assertTrue(setting.checkValues());
+		setting.setmType(ReversiConst.DEF_TYPE_HARD + 1);
+		assertTrue(setting.checkValues());
+		setting.setmType(ReversiConst.DEF_TYPE_FAIR + 1);
+		assertFalse(setting.checkValues());
+		setting.setmType(ReversiConst.DEF_TYPE_HARD);
+
+		setting.setmPlayer(0);
+		assertFalse(setting.checkValues());
+		setting.setmPlayer(ReversiConst.REVERSI_STS_BLACK);
+		assertTrue(setting.checkValues());
+		setting.setmPlayer(ReversiConst.REVERSI_STS_WHITE);
+		assertTrue(setting.checkValues());
+		setting.setmPlayer(3);
+		assertFalse(setting.checkValues());
+		setting.setmPlayer(ReversiConst.REVERSI_STS_BLACK);
+
+		setting.setmAssist(-1);
+		assertFalse(setting.checkValues());
+		setting.setmAssist(ReversiConst.DEF_ASSIST_OFF);
+		assertTrue(setting.checkValues());
+		setting.setmAssist(ReversiConst.DEF_ASSIST_ON);
+		assertTrue(setting.checkValues());
+		setting.setmAssist(2);
+		assertFalse(setting.checkValues());
+		setting.setmAssist(ReversiConst.DEF_ASSIST_ON);
+
+		setting.setmGameSpd(-1);
+		assertFalse(setting.checkValues());
+		setting.setmGameSpd(ReversiConst.DEF_GAME_SPD_FAST);
+		assertTrue(setting.checkValues());
+		setting.setmGameSpd(ReversiConst.DEF_GAME_SPD_SLOW);
+		assertTrue(setting.checkValues());
+		setting.setmGameSpd(3);
+		assertFalse(setting.checkValues());
+		setting.setmGameSpd(ReversiConst.DEF_GAME_SPD_MID);
+
+		setting.setmEndAnim(-1);
+		assertFalse(setting.checkValues());
+		setting.setmEndAnim(ReversiConst.DEF_END_ANIM_OFF);
+		assertTrue(setting.checkValues());
+		setting.setmEndAnim(ReversiConst.DEF_END_ANIM_ON);
+		assertTrue(setting.checkValues());
+		setting.setmEndAnim(2);
+		assertFalse(setting.checkValues());
+		setting.setmEndAnim(ReversiConst.DEF_END_ANIM_ON);
+
+		setting.setmMasuCnt(ReversiConst.DEF_MASU_CNT_6_VAL - 1);
+		assertFalse(setting.checkValues());
+		setting.setmMasuCnt(ReversiConst.DEF_MASU_CNT_6_VAL);
+		assertTrue(setting.checkValues());
+		setting.setmMasuCnt(ReversiConst.DEF_MASU_CNT_MAX_VAL);
+		assertTrue(setting.checkValues());
+		setting.setmMasuCnt(ReversiConst.DEF_MASU_CNT_MAX_VAL + 1);
+		assertFalse(setting.checkValues());
+		setting.setmMasuCnt(7);
+		assertTrue(setting.checkValues());
+		setting.setmMasuCnt(ReversiConst.DEF_MASU_CNT_8_VAL);
+
+		setting.setmEndDrawInterVal(-1);
+		assertFalse(setting.checkValues());
+		setting.setmEndDrawInterVal(0);
+		assertTrue(setting.checkValues());
+		setting.setmEndDrawInterVal(1);
+		assertTrue(setting.checkValues());
+		setting.setmEndDrawInterVal(100);
+		setting.setmEndInterVal(-1);
+		assertFalse(setting.checkValues());
+		setting.setmEndInterVal(0);
+		assertTrue(setting.checkValues());
+		setting.setmEndInterVal(1);
+		assertTrue(setting.checkValues());
+		setting.setmEndInterVal(500);
+
+		String[] colors = { "player1", "player2", "background", "border" };
+		for (String color : colors) {
+			setColor(setting, color, "a".repeat(64));
+			assertTrue(setting.checkValues());
+			setColor(setting, color, "a".repeat(65));
+			assertFalse(setting.checkValues());
+			setColor(setting, color, null);
+			assertFalse(setting.checkValues());
+			setColor(setting, color, "#000000");
+			assertTrue(setting.checkValues());
+		}
+	}
+
+	private static void setColor(ReversiSetting setting, String color, String value) {
+		switch (color) {
+		case "player1" -> setting.setmPlayerColor1(value);
+		case "player2" -> setting.setmPlayerColor2(value);
+		case "background" -> setting.setmBackGroundColor(value);
+		case "border" -> setting.setmBorderColor(value);
+		default -> throw new IllegalArgumentException(color);
+		}
 	}
 
 	@Test

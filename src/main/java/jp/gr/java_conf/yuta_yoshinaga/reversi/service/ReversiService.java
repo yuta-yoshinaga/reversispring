@@ -8,10 +8,7 @@
 ///
 /// (c) 2020 Yuta Yoshinaga.
 ///
-/// - 本ソフトウェアの一部又は全てを無断で複写複製（コピー）することは、
-///   著作権侵害にあたりますので、これを禁止します。
-/// - 本製品の使用に起因する侵害または特許権その他権利の侵害に関しては
-///   当方は一切その責任を負いません。
+/// Released under the MIT License. See the LICENSE file for details.
 ///
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -19,67 +16,59 @@ package jp.gr.java_conf.yuta_yoshinaga.reversi.service;
 
 import org.springframework.stereotype.Service;
 
-import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ResJson;
 import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiPlay;
 import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiSetting;
 
 ////////////////////////////////////////////////////////////////////////////////
 ///	@class		ReversiService
 ///	@brief		リバーシサービスクラス
-///
 ////////////////////////////////////////////////////////////////////////////////
 @Service
 public class ReversiService {
-
 	////////////////////////////////////////////////////////////////////////////////
-	///	@brief			リバーシ設定反映
-	///	@fn				ResJson setSetting(ReversiPlay rvPlay, ReversiSetting setting)
-	///	@param[in]		ReversiPlay rvPlay
-	///	@param[in]		ReversiSetting setting
-	///	@return			ResJson
-	///	@author			Yuta Yoshinaga
-	///	@date			2020.02.22
-	///
+	///	@brief			対局を開始または再開
+	///	@param[in]	rvPlay 対局
+	///	@param[in]	setting 対局設定
+	///	@param[in]	resume 始まっている対局の再開を試みる場合は true
 	////////////////////////////////////////////////////////////////////////////////
-	public ResJson setSetting(ReversiPlay rvPlay, ReversiSetting setting) {
-		ResJson resJson = new ResJson();
-		rvPlay.setmSetting(setting);
-		rvPlay.reset();
-		resJson.setAuth("[SUCCESS]");
-		return resJson;
+	public void startOrResume(ReversiPlay rvPlay, ReversiSetting setting, boolean resume) {
+		if (!resume || !rvPlay.continueGame(setting)) {
+			rvPlay.setmSetting(setting);
+			rvPlay.reset();
+		}
 	}
 
 	////////////////////////////////////////////////////////////////////////////////
-	///	@brief			リバーシリセット
-	///	@fn				ResJson reset(ReversiPlay rvPlay)
-	///	@param[in]		ReversiPlay rvPlay
-	///	@return			ResJson
-	///	@author			Yuta Yoshinaga
-	///	@date			2020.02.22
-	///
+	///	@brief			対局をリセット
+	///	@param[in]	rvPlay 対局
 	////////////////////////////////////////////////////////////////////////////////
-	public ResJson reset(ReversiPlay rvPlay) {
-		ResJson resJson = new ResJson();
+	public void reset(ReversiPlay rvPlay) {
 		rvPlay.reset();
-		resJson.setAuth("[SUCCESS]");
-		return resJson;
 	}
 
 	////////////////////////////////////////////////////////////////////////////////
-	///	@brief			リバーシプレイ
-	///	@fn				reversiPlay(ReversiPlay rvPlay, int y, int x)
-	///	@param[in]		ReversiPlay rvPlay
-	///	@param[in]		int y
-	///	@param[in]		int x
-	///	@return			ResJson
-	///	@author			Yuta Yoshinaga
-	///	@date			2020.02.22
-	///
+	///	@brief			石を置く
+	///	@param[in]	rvPlay 対局
+	///	@param[in]	y Y座標
+	///	@param[in]	x X座標
 	////////////////////////////////////////////////////////////////////////////////
-	public ResJson reversiPlay(ReversiPlay rvPlay, int y, int x) {
-		ResJson resJson = new ResJson();
-		rvPlay.reversiPlay(y, x);
-		resJson.setAuth("[SUCCESS]");
-		return resJson;
+	public void play(ReversiPlay rvPlay, int y, int x) {
+		rvPlay.play(y, x);
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
+	///	@brief			一手戻す
+	///	@param[in]	rvPlay 対局
+	////////////////////////////////////////////////////////////////////////////////
+	public void undo(ReversiPlay rvPlay) {
+		rvPlay.undo();
+	}
+
+	////////////////////////////////////////////////////////////////////////////////
+	///	@brief			盤面を再描画
+	///	@param[in]	rvPlay 対局
+	////////////////////////////////////////////////////////////////////////////////
+	public void redraw(ReversiPlay rvPlay) {
+		rvPlay.redraw();
 	}
 }
