@@ -61,6 +61,10 @@ Java 25 と Spring Boot 4.2 で動かしています。
 
 [Go](https://github.com/yuta-yoshinaga/reversigo) ／ [Java（サーブレット）](https://github.com/yuta-yoshinaga/reversijava) ／ [Ruby](https://github.com/yuta-yoshinaga/reversiruby) ／ [PHP](https://github.com/yuta-yoshinaga/reversiphp) ／ [Python](https://github.com/yuta-yoshinaga/ReversiPython) ／ [Node.js](https://github.com/yuta-yoshinaga/reversinodejs) ／ [ASP.NET Core](https://github.com/yuta-yoshinaga/ReversiAspDotNetCore)
 
+4 人で遊ぶ 4 色の版もあります。
+
+[4 色の Java 版](https://github.com/yuta-yoshinaga/reversi4colorjava) ／ [4 色の PHP 版](https://github.com/yuta-yoshinaga/reversi4colorphp)
+
 ## 開発
 
 Docker のほかに、`jq` と Python 3 を使います。
