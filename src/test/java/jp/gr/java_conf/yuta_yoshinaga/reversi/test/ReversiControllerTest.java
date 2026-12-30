@@ -10,6 +10,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 
 import jakarta.servlet.http.Cookie;
 
@@ -379,6 +381,23 @@ class ReversiControllerTest {
 		assertEquals(403, response.getStatus());
 		assertEquals("", response.getContentAsString());
 		assertSame(game, session.getAttribute("rvPlay"));
+	}
+
+	/** Two tabs share one game, so a command must wait for the one before it. */
+	@Test
+	void commandsOfOneGameRunOneAtATime() throws Exception {
+		post("func", "setSetting", "para", PARA);
+		for (String func : new String[] { "setSetting", "resume", "redraw", "undo", "reset", "reversiPlay" }) {
+			FutureTask<Reply> command = new FutureTask<>(() -> post("func", func, "para", PARA, "y", "1", "x", "3"));
+			Thread thread = new Thread(command);
+			synchronized (session.getAttribute("rvPlay")) {
+				thread.start();
+				long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+				while (thread.getState() != Thread.State.BLOCKED && thread.isAlive() && System.nanoTime() < deadline) Thread.sleep(1);
+				assertEquals(Thread.State.BLOCKED, thread.getState(), func);
+			}
+			assertEquals("[SUCCESS]", command.get(10, TimeUnit.SECONDS).auth, func);
+		}
 	}
 
 	/** A restart loses the sessions, but not the cookies of the browser. */

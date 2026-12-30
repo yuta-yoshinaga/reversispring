@@ -62,33 +62,35 @@ public class ReversiController implements ReversiPlayInterface {
 			if (rvPlay != null) rvPlay.setmDelegate(new ReversiPlayDelegate(this));
 		}
 
+		ReversiSetting setting = null;
+		boolean resume = "resume".equals(func) && rvPlay != null;
 		if ("setSetting".equals(func) || "resume".equals(func)) {
-			ReversiSetting setting = decodeSetting(request.getParameter("para"));
+			setting = decodeSetting(request.getParameter("para"));
 			if (setting == null || !setting.checkValues()) return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
-			boolean resume = "resume".equals(func) && rvPlay != null;
 			if (rvPlay == null) {
 				rvPlay = new ReversiPlay();
 				rvPlay.setmDelegate(new ReversiPlayDelegate(this));
 			}
-			rvPlay.setmCallbacks(new CallbacksJson());
-			service.startOrResume(rvPlay, setting, resume);
-		} else if ("redraw".equals(func) || "undo".equals(func) || "reset".equals(func) || "reversiPlay".equals(func)) {
-			if (rvPlay == null) return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+		} else if (!"redraw".equals(func) && !"undo".equals(func) && !"reset".equals(func) && !"reversiPlay".equals(func)) {
+			return ResponseEntity.ok(response);
+		} else if (rvPlay == null) {
+			return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+		}
+		// 2 つのタブが同じ対局に同時に命令を送ると対局が壊れるため、1 つずつ処理する
+		synchronized (rvPlay) {
 			rvPlay.setmCallbacks(new CallbacksJson());
 			switch (func) {
 				case "redraw" -> service.redraw(rvPlay);
 				case "undo" -> service.undo(rvPlay);
 				case "reset" -> service.reset(rvPlay);
 				case "reversiPlay" -> service.play(rvPlay, parseCoordinate(request.getParameter("y")), parseCoordinate(request.getParameter("x")));
-				default -> throw new IllegalStateException("Unknown command");
+				default -> service.startOrResume(rvPlay, setting, resume);
 			}
-		} else {
-			return ResponseEntity.ok(response);
+			request.getSession(true).setAttribute("rvPlay", rvPlay);
+			GameCookie.write(request, servletResponse, rvPlay);
+			response.setCallbacks(rvPlay.getmCallbacks());
 		}
-		request.getSession(true).setAttribute("rvPlay", rvPlay);
-		GameCookie.write(request, servletResponse, rvPlay);
 		response.setAuth("[SUCCESS]");
-		response.setCallbacks(rvPlay.getmCallbacks());
 		return ResponseEntity.ok(response);
 	}
 
