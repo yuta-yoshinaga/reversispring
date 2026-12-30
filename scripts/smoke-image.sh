@@ -44,7 +44,7 @@ new_play_status=$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' -c "$tmp
 new_reset_status=$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' -c "$tmpdir/new-cookie" -b "$tmpdir/new-cookie" --data-urlencode 'func=reset' "$base/FrontController")
 [[ $new_reset_status == 409 ]] || fail "reset without a game returns HTTP 409 (got $new_reset_status)"
 
-external_status=$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' -H 'Origin: https://example.invalid' -H 'Sec-Fetch-Site: cross-site' --data-urlencode 'func=redraw' "$base/FrontController")
+external_status=$(curl -sS --max-time 10 -D "$tmpdir/external.headers" -o /dev/null -w '%{http_code}' -H 'Origin: https://example.invalid' -H 'Sec-Fetch-Site: cross-site' --data-urlencode 'func=redraw' "$base/FrontController")
 [[ $external_status == 403 ]] || fail "external Origin returns HTTP 403 (got $external_status)"
 same_origin_status=$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' -H "Origin: $base" --data-urlencode 'func=redraw' "$base/FrontController")
 [[ $same_origin_status != 403 ]] || fail 'same-host Origin is accepted'
@@ -53,6 +53,10 @@ para='{"mMode":1,"mType":2,"mPlayer":1,"mAssist":1,"mGameSpd":0,"mEndAnim":1,"mM
 start_status=$(curl -sS --max-time 10 -D "$tmpdir/start.headers" -c "$cookie" -b "$cookie" -o "$tmpdir/start.body" -w '%{http_code}' --data-urlencode 'func=setSetting' --data-urlencode "para=$para" "$base/FrontController")
 [[ $start_status == 200 ]] || fail "setSetting returns HTTP 200 (got $start_status)"
 [[ $(cat "$tmpdir/start.body") == *'[SUCCESS]'* ]] || fail 'setSetting succeeds'
+for response in page script external start; do
+  [[ $(header_value "$tmpdir/$response.headers" X-Content-Type-Options) == nosniff ]] || fail "$response response has X-Content-Type-Options: nosniff"
+  [[ $(header_value "$tmpdir/$response.headers" Referrer-Policy) == same-origin ]] || fail "$response response has Referrer-Policy: same-origin"
+done
 game_cookie=$(awk 'tolower($6) == "reversi-game" { print $7 }' "$cookie")
 [[ -n $game_cookie ]] || fail 'session cookie contains reversi-game'
 set_cookie() { tr -d '\r' < "$1" | grep -i "^set-cookie: $2=" || true; }
