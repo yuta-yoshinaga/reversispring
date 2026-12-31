@@ -21,6 +21,15 @@
   },
   "packageRules": [
     {
+      "description": "Maven Central refuses some lookups of the hosted Renovate with 429",
+      "matchDatasources": [
+        "maven"
+      ],
+      "registryUrls": [
+        "https://maven-central.storage-download.googleapis.com/maven2/"
+      ]
+    },
+    {
       "description": "Group small updates to reduce pull requests",
       "matchUpdateTypes": [
         "minor",
