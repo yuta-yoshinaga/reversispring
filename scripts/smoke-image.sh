@@ -16,7 +16,7 @@ cleanup() {
 trap cleanup EXIT
 fail() { echo "smoke-image: $1" >&2; exit 1; }
 
-id=$(docker run -d --memory=512m --cpus=0.5 -e PORT=9090 -p 127.0.0.1::9090 "$image")
+id=$(docker run -d --memory=512m --cpus=0.5 -e PORT=9090 -e RENDER_GIT_COMMIT=smoke-test-commit -p 127.0.0.1::9090 "$image")
 base="http://$(docker port "$id" 9090/tcp | head -n 1)"
 tmpdir=$(mktemp -d)
 cookie="$tmpdir/cookie"
@@ -30,6 +30,17 @@ page=$(cat "$tmpdir/page")
 [[ $page == *'js/func'* ]] || fail 'root page contains js/func'
 [[ $(header_value "$tmpdir/page.headers" Cache-Control) == *no-cache* ]] || fail 'root page has Cache-Control: no-cache'
 [[ $(header_value "$tmpdir/page.headers" Last-Modified) =~ ' 20'[2-9][0-9]' ' ]] || fail 'root page has the build time as Last-Modified'
+version_status=$(curl -sS --max-time 10 --retry 60 --retry-delay 1 --retry-all-errors -D "$tmpdir/version.headers" -o "$tmpdir/version" -w '%{http_code}' "$base/version")
+[[ $version_status == 200 ]] || fail "version returns HTTP 200 (got $version_status)"
+[[ $(cat "$tmpdir/version") == smoke-test-commit ]] || fail 'version contains the runtime commit environment variable'
+version_type=$(header_value "$tmpdir/version.headers" Content-Type)
+version_type=${version_type,,}
+version_type=${version_type// /}
+[[ $version_type == 'text/plain;charset=utf-8' ]] || fail 'version is UTF-8 plain text'
+[[ $(header_value "$tmpdir/version.headers" Cache-Control) == no-store ]] || fail 'version has Cache-Control: no-store'
+[[ $(header_value "$tmpdir/version.headers" X-Content-Type-Options) == nosniff ]] || fail 'version response has X-Content-Type-Options: nosniff'
+[[ $(header_value "$tmpdir/version.headers" Referrer-Policy) == same-origin ]] || fail 'version response has Referrer-Policy: same-origin'
+[[ -z $(grep -i '^set-cookie:' "$tmpdir/version.headers" || true) ]] || fail 'version does not set a cookie'
 script_status=$(curl -sS --max-time 10 --retry 60 --retry-delay 1 --retry-all-errors -D "$tmpdir/script.headers" -o "$tmpdir/script" -w '%{http_code}' "$base/js/func.js")
 [[ $script_status == 200 ]] || fail "js/func.js returns HTTP 200 (got $script_status)"
 script=$(cat "$tmpdir/script")
