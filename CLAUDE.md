@@ -23,6 +23,8 @@ scripts/hooks-test.sh # after changing .claude/ or .agents/
 scripts/check.sh     # Java and hook tests in parallel
 ```
 
+- `scripts/browser-test.sh <image>` runs the reversigo live browser game test against a built image. CI runs it after the image smoke test.
+
 ## Architecture
 
 - `src/main/java/jp/gr/java_conf/yuta_yoshinaga/reversi/` contains `ReversispringApplication`, the controller and service, and model classes for rules, play, settings, and JSON callbacks.
@@ -51,6 +53,7 @@ scripts/check.sh     # Java and hook tests in parallel
 - When Java or `pom.xml` is staged, the commit hook runs tests. Stage with `git add`, then run `git commit` by itself.
 - `dele-receipt` checks Go and frontend only; use `scripts/check.sh` for Java and hook checks.
 - Render runs the root Dockerfile in one service: `master` deploys to `reversispring`. There is no development service because the free plan allows 25 services, so check `develop` with the image below before a release. Build Filters are `Dockerfile`, `.dockerignore`, `pom.xml`, and `src/**`; a push that changes only other files does not deploy. Add files here and to the filter list when the image starts using them.
+- The Verify Deploy workflow checks production after pushes to `master` and daily. `GET /version` returns the running `RENDER_GIT_COMMIT`; `scripts/verify-deploy.sh` accepts the expected commit or an older commit with the same Render Build Filter files.
 - When changing `Dockerfile`, run `docker build -t reversispring .` and `scripts/smoke-image.sh reversispring`.
 - Every push to `master` creates a tag and GitHub release (`release-tag.yml`). Pushes, PR creation, and merges require the user's explicit instruction in the current session.
 
