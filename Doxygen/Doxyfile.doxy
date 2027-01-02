@@ -946,7 +946,8 @@ INPUT_FILTER           =
 # need to set EXTENSION_MAPPING for the extension otherwise the files are not
 # properly processed by doxygen.
 
-FILTER_PATTERNS        = 
+# Doxygen 1.18 reads a record as a method, so it gets a class instead.
+FILTER_PATTERNS        = "*.java=sed -E 's/\brecord (\w+)\([^)]*\)/static class \1/'"
 
 # If the FILTER_SOURCE_FILES tag is set to YES, the input filter (if set using
 # INPUT_FILTER) will also be used to filter the input files that are used for

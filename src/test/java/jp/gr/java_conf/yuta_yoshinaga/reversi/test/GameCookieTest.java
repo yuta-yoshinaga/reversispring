@@ -9,12 +9,9 @@ import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
-import jp.gr.java_conf.yuta_yoshinaga.reversi.controller.ReversiController;
 import jp.gr.java_conf.yuta_yoshinaga.reversi.controller.GameCookie;
-import jp.gr.java_conf.yuta_yoshinaga.reversi.model.CallbacksJson;
 import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiConst;
 import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiPlay;
-import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiPlayDelegate;
 import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiSetting;
 
 /** Checks the text that keeps an unfinished game in the browser. */
@@ -36,15 +33,14 @@ class GameCookieTest {
 		ReversiPlay play = new ReversiPlay();
 		play.setR(new Random(seed));
 		play.setmSetting(setting);
-		play.setmDelegate(new ReversiPlayDelegate(new ReversiController()));
-		play.setmCallbacks(new CallbacksJson());
+		play.takeEvents();
 		play.reset();
 		return play;
 	}
 
 	private static void playAny(ReversiPlay play, Random random) {
 		var point = play.getmReversi().getPoint(play.getmCurColor(), random.nextInt(play.getmReversi().getPointCnt(play.getmCurColor())));
-		play.setmCallbacks(new CallbacksJson());
+		play.takeEvents();
 		play.play(point.getY(), point.getX());
 	}
 
@@ -99,8 +95,7 @@ class GameCookieTest {
 	@Test
 	void aRestoredGameCanChangeToALargerBoard() {
 		ReversiPlay play = GameCookie.decode("2.1.1.1.0.2.0.6.0.13");
-		play.setmDelegate(new ReversiPlayDelegate(new ReversiController()));
-		play.setmCallbacks(new CallbacksJson());
+		play.takeEvents();
 		play.getmSetting().setmMasuCnt(20);
 		play.reset();
 		assertEquals(20, play.getmReversi().getmMasuCnt());

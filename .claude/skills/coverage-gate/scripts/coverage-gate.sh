@@ -5,8 +5,8 @@ cd "$root"
 base=${1:-develop}
 if ! git rev-parse --verify --quiet "${base}^{commit}" >/dev/null; then echo "coverage-gate: base ref does not exist: $base" >&2; exit 2; fi
 changed=$({ git diff --name-only "${base}...HEAD"; git diff --name-only; git diff --cached --name-only; git ls-files --others --exclude-standard; } | sort -u)
-files=$(printf '%s\n' "$changed" | awk '/^src\/main\/java\/jp\/gr\/java_conf\/yuta_yoshinaga\/reversi\/model\/[^/]+\.java$/')
-if [[ -z $files ]]; then echo 'coverage-gate: no changed model classes'; exit 0; fi
+files=$(printf '%s\n' "$changed" | awk '/^src\/main\/java\/jp\/gr\/java_conf\/yuta_yoshinaga\/reversi\/(model|usecase|adapter)\/[^/]+\.java$/')
+if [[ -z $files ]]; then echo 'coverage-gate: no changed model, use case, or adapter classes'; exit 0; fi
 csv=${COVERAGE_CSV:-$root/target/site/jacoco/jacoco.csv}
 if [[ -z ${COVERAGE_CSV:-} ]]; then
   rm -f "$root/target/site/jacoco/jacoco.csv"

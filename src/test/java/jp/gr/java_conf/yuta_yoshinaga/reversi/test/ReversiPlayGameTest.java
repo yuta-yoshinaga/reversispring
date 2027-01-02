@@ -12,12 +12,9 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import jp.gr.java_conf.yuta_yoshinaga.reversi.controller.ReversiController;
-import jp.gr.java_conf.yuta_yoshinaga.reversi.model.CallbacksJson;
-import jp.gr.java_conf.yuta_yoshinaga.reversi.model.FuncsJson;
 import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiConst;
+import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiEvent;
 import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiPlay;
-import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiPlayDelegate;
 import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiPoint;
 import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiSetting;
 
@@ -72,44 +69,56 @@ class ReversiPlayGameTest {
 			setting.setmEndAnim(endAnim);
 			setting.setmMasuCnt(size);
 			play.setR(new Random(seed));
-			play.setmDelegate(new ReversiPlayDelegate(new ReversiController()));
 			play.setmSetting(setting);
-			play.setmCallbacks(new CallbacksJson());
+			play.takeEvents();
 			play.reset();
 			read();
 		}
 
 		void move(int y, int x) {
-			play.setmCallbacks(new CallbacksJson());
+				play.takeEvents();
 			play.reversiPlay(y, x);
 			turns++;
 			read();
 		}
 
-		/** Carries out the events in the way the page does. */
+		/// @brief 出来事を比較文字列にする
+		/// @param[in] event 対局の出来事
+		/// @return 比較文字列
+		private static String eventText(ReversiEvent event) {
+			if (event instanceof ReversiEvent.ViewMsgDlg e) return "ViewMsgDlg," + e.title() + "," + e.msg() + ",,,";
+			if (event instanceof ReversiEvent.DrawSingle e) return "DrawSingle," + e.y() + "," + e.x() + "," + e.sts() + "," + e.bk() + "," + e.text();
+			if (event instanceof ReversiEvent.CurColMsg e) return "CurColMsg," + e.text() + ",,,,";
+			if (event instanceof ReversiEvent.CurStsMsg e) return "CurStsMsg," + e.text() + ",,,,";
+			if (event instanceof ReversiEvent.Wait e) return "Wait," + e.time() + ",,,,";
+			if (event instanceof ReversiEvent.LastMove e) return "LastMove," + e.y() + "," + e.x() + ",,,";
+			if (event instanceof ReversiEvent.Moves e) return "Moves," + e.moves() + "," + (e.canUndo() ? "1" : "") + ",,,";
+			ReversiEvent.GameResult e = (ReversiEvent.GameResult) event;
+			return "GameResult," + e.winner() + "," + e.player() + "," + e.level() + ",,";
+		}
+
+		/// @brief 対局出来事をページと同じように反映
 		private void read() {
-			List<FuncsJson> funcs = play.getmCallbacks().getFuncs();
+			List<ReversiEvent> funcs = play.takeEvents();
 			String before = "";
-			for (FuncsJson event : funcs) {
-				String text = event.getFunc() + "," + event.getParam1() + "," + event.getParam2() + "," + event.getParam3()
-						+ "," + event.getParam4() + "," + event.getParam5();
+			for (ReversiEvent event : funcs) {
+				String text = eventText(event);
 				events++;
 				hash = 31 * hash + text.hashCode();
-				if (event.getFunc().equals("DrawSingle")) {
-					int y = Integer.parseInt(event.getParam1());
-					int x = Integer.parseInt(event.getParam2());
-					stones[y][x] = Integer.parseInt(event.getParam3());
-					marks[y][x] = Integer.parseInt(event.getParam4());
-				} else if (event.getFunc().equals("ViewMsgDlg")) {
-					last = event.getParam1() + ":" + event.getParam2();
-					if (event.getParam2().endsWith("パスです。")) passes++;
-					assertEquals("ゲーム終了".equals(event.getParam1()), "GameResult".equals(before));
-				} else if (event.getFunc().equals("LastMove")) {
-					lastMove = event.getParam1() + "," + event.getParam2();
-				} else if (event.getFunc().equals("GameResult")) {
-					gameResults += " (" + event.getParam1() + "," + event.getParam2() + "," + event.getParam3() + ")";
+				if (event instanceof ReversiEvent.DrawSingle) {
+					ReversiEvent.DrawSingle draw = (ReversiEvent.DrawSingle) event;
+					int y = draw.y(), x = draw.x(); stones[y][x] = draw.sts(); marks[y][x] = draw.bk();
+				} else if (event instanceof ReversiEvent.ViewMsgDlg) {
+					ReversiEvent.ViewMsgDlg dialog = (ReversiEvent.ViewMsgDlg) event;
+					last = dialog.title() + ":" + dialog.msg();
+					if (dialog.msg().endsWith("パスです。")) passes++;
+					assertEquals("ゲーム終了".equals(dialog.title()), "GameResult".equals(before));
+				} else if (event instanceof ReversiEvent.LastMove) {
+					ReversiEvent.LastMove move = (ReversiEvent.LastMove) event; lastMove = move.y() + "," + move.x();
+				} else if (event instanceof ReversiEvent.GameResult) {
+					ReversiEvent.GameResult result = (ReversiEvent.GameResult) event; gameResults += " (" + result.winner() + "," + result.player() + "," + result.level() + ")";
 				}
-				before = event.getFunc();
+				before = event instanceof ReversiEvent.GameResult ? "GameResult" : "";
 			}
 		}
 

@@ -23,8 +23,6 @@ import org.junit.jupiter.api.Test;
 import jp.gr.java_conf.yuta_yoshinaga.reversi.model.Reversi;
 import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiConst;
 import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiPlay;
-import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiPlayDelegate;
-import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiPoint;
 import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiSetting;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -86,39 +84,9 @@ class ReversiPlayTest extends ReversiPlay
 		assertTrue(flag);
 	}
 
-	@Test
-	void testGetmCpu() {
-		ReversiPoint[] tgt = this.getmCpu();
-		boolean flag = false;
-		if(tgt != null)	flag = true;
-		assertTrue(flag);
-	}
 
-	@Test
-	void testSetmCpu() {
-		this.setmCpu(new ReversiPoint[8*8]);
-		ReversiPoint[] tgt = this.getmCpu();
-		boolean flag = false;
-		if(tgt != null)	flag = true;
-		assertTrue(flag);
-	}
 
-	@Test
-	void testGetmEdge() {
-		ReversiPoint[] tgt = this.getmEdge();
-		boolean flag = false;
-		if(tgt != null)	flag = true;
-		assertTrue(flag);
-	}
 
-	@Test
-	void testSetmEdge() {
-		this.setmEdge(new ReversiPoint[8*8]);
-		ReversiPoint[] tgt = this.getmEdge();
-		boolean flag = false;
-		if(tgt != null)	flag = true;
-		assertTrue(flag);
-	}
 
 	@Test
 	void testGetmGameEndSts() {
@@ -171,22 +139,7 @@ class ReversiPlayTest extends ReversiPlay
 		assertTrue(flag);
 	}
 
-	@Test
-	void testGetmDelegate() {
-		ReversiPlayDelegate tgt = this.getmDelegate();
-		boolean flag = false;
-		if(tgt == null)	flag = true;
-		assertTrue(flag);
-	}
 
-	@Test
-	void testSetmDelegate() {
-//		this.setmDelegate(new ReversiPlayDelegate());
-		ReversiPlayDelegate tgt = this.getmDelegate();
-		boolean flag = false;
-		if(tgt == null)	flag = true;
-		assertTrue(flag);
-	}
 
 	@Test
 	void testReversiPlay() {

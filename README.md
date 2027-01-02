@@ -46,9 +46,10 @@ Java 25 と Spring Boot 4.2 で動かしています。
 
 | 場所 | 役割 |
 |---|---|
-| `src/main/java/.../reversi/controller/` | リクエストの解釈と、描画の指示の作成 |
-| `src/main/java/.../reversi/service/` | 命令ごとの対局の操作 |
-| `src/main/java/.../reversi/model/` | リバーシのルール、対局の進行、CPU、設定 |
+| `src/main/java/.../reversi/controller/` | リクエスト、セッション、Cookie |
+| `src/main/java/.../reversi/adapter/` | 出来事から応答 JSON を組み立て |
+| `src/main/java/.../reversi/usecase/` | 対局操作と出力の窓口 |
+| `src/main/java/.../reversi/model/` | リバーシのルール、対局の進行、CPU、設定、出来事 |
 | `src/test/java/` | テスト |
 | `src/main/resources/static/` | 画面（HTML、CSS、jQuery）。[reversigo](https://github.com/yuta-yoshinaga/reversigo) と共通で、直すときは reversigo 側を直します |
 | `scripts/` | 開発用のコマンド |
