@@ -45,6 +45,7 @@ scripts/check.sh     # Java and hook tests in parallel
 - Line endings are mixed: `controller/ReversiController.java`, `service/ReversiService.java`, `model/{ReversiConst,ReversiPlay,ReversiSetting}.java`, all tests in `reversi/test/`, and `README.md` use CRLF; other Java files (including `ReversispringApplicationTests.java`) and `pom.xml` use LF. Preserve endings and tab indentation.
 - `.github/workflows/api-docs.yml` generates the API documentation from `Doxygen/Doxyfile.doxy` and publishes it to https://yuta-yoshinaga.github.io/reversispring/ on every push to `develop`. Missing class, member, parameter, or return descriptions make it fail. Do not commit `Doxygen/html/`. Keep only README images in `docs/`.
 - `.claude/hooks/shared-hooks.manifest` lists repo-standards copies. CI checks diffs. Fix them there, then run `scripts/shared-hooks.sh sync <sha>` with that main commit. Java checks belong in `.claude/hooks/java-commit-gate.sh`.
+- In this repository, every file of `model/` is a copy of reversijava; `scripts/check_design.py` of repo-standards has the list, and CI fails when one differs from `develop` there. Change them in the source, then run `check_design.py sync reversispring`.
 
 ## Git workflow
 
