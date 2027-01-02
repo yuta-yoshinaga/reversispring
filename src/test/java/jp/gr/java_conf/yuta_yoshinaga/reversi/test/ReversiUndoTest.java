@@ -7,27 +7,42 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.WeakHashMap;
 
 import org.junit.jupiter.api.Test;
 
-import jp.gr.java_conf.yuta_yoshinaga.reversi.controller.ReversiController;
-import jp.gr.java_conf.yuta_yoshinaga.reversi.model.CallbacksJson;
-import jp.gr.java_conf.yuta_yoshinaga.reversi.model.FuncsJson;
+import jp.gr.java_conf.yuta_yoshinaga.reversi.adapter.FuncsJson;
+import jp.gr.java_conf.yuta_yoshinaga.reversi.adapter.ResJson;
+import jp.gr.java_conf.yuta_yoshinaga.reversi.adapter.ReversiJsonPresenter;
 import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiConst;
 import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiPlay;
-import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiPlayDelegate;
 import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiSetting;
+import net.arnx.jsonic.JSON;
 
-/** Checks undo and move list behavior. */
+/// @brief 待ったと手順一覧の試験
+/// @class ReversiUndoTest
 class ReversiUndoTest {
+	private final Map<ReversiPlay, List<FuncsJson>> callbackViews = new WeakHashMap<>();
 	private static final int BLACK = ReversiConst.REVERSI_STS_BLACK;
 	private static final int WHITE = ReversiConst.REVERSI_STS_WHITE;
 
+	/// @brief 対局を作る
+	/// @param[in] mode 対局方式
+	/// @param[in] player プレイヤー色
+	/// @param[in] seed 乱数種
+	/// @return 対局
 	private ReversiPlay game(int mode, int player, long seed) {
 		return game(mode, player, seed, 8);
 	}
 
+	/// @brief 盤面サイズを指定して対局を作る
+	/// @param[in] mode 対局方式
+	/// @param[in] player プレイヤー色
+	/// @param[in] seed 乱数種
+	/// @param[in] size 盤面サイズ
+	/// @return 対局
 	private ReversiPlay game(int mode, int player, long seed, int size) {
 		ReversiPlay play = new ReversiPlay();
 		ReversiSetting setting = new ReversiSetting();
@@ -39,12 +54,14 @@ class ReversiUndoTest {
 		setting.setmEndAnim(0);
 		play.setR(new Random(seed));
 		play.setmSetting(setting);
-		play.setmDelegate(new ReversiPlayDelegate(new ReversiController()));
-		play.setmCallbacks(new CallbacksJson());
+		clearEvents(play);
 		play.reset();
 		return play;
 	}
 
+	/// @brief 最初の合法手を探す
+	/// @param[in] play 対局
+	/// @return Y と X の座標
 	private int[] firstLegal(ReversiPlay play) {
 		int color = play.getmCurColor();
 		for (int y = 0; y < play.getmSetting().getmMasuCnt(); y++) {
@@ -55,6 +72,9 @@ class ReversiUndoTest {
 		throw new AssertionError("no legal move");
 	}
 
+	/// @brief 盤面を文字列にする
+	/// @param[in] play 対局
+	/// @return 盤面文字列
 	private String board(ReversiPlay play) {
 		StringBuilder value = new StringBuilder();
 		for (int y = 0; y < play.getmSetting().getmMasuCnt(); y++) {
@@ -63,6 +83,9 @@ class ReversiUndoTest {
 		return value.toString();
 	}
 
+	/// @brief 合法手一覧を文字列にする
+	/// @param[in] play 対局
+	/// @return 合法手文字列
 	private String legal(ReversiPlay play) {
 		StringBuilder value = new StringBuilder();
 		for (int y = 0; y < play.getmSetting().getmMasuCnt(); y++) {
@@ -73,6 +96,9 @@ class ReversiUndoTest {
 		return value.toString();
 	}
 
+	/// @brief 着手履歴を文字列にする
+	/// @param[in] play 対局
+	/// @return 着手履歴
 	private String history(ReversiPlay play) {
 		StringBuilder value = new StringBuilder();
 		for (int i = 0; i < play.getmReversi().getHistoryCnt(); i++) {
@@ -83,11 +109,27 @@ class ReversiUndoTest {
 		return value.toString();
 	}
 
+	/// @brief 出来事を関数 JSON に変換する
+	/// @param[in] play 対局
+	/// @return 関数 JSON 一覧
 	private List<FuncsJson> funcs(ReversiPlay play) {
-		return play.getmCallbacks().getFuncs();
+		List<FuncsJson> result = callbackViews.computeIfAbsent(play, key -> new ArrayList<>());
+		result.addAll(JSON.decode(new ReversiJsonPresenter().output(play.takeEvents()), ResJson.class).getCallbacks().getFuncs());
+		return result;
 	}
 
-	/** The parameter of the last event with this name. */
+	/// @brief たまった出来事を捨てる
+	/// @param[in] play 対局
+	private void clearEvents(ReversiPlay play) {
+		play.takeEvents();
+		callbackViews.remove(play);
+	}
+
+	/// @brief 指定イベントの最後の引数を返す
+	/// @param[in] play 対局
+	/// @param[in] name 関数名
+	/// @param[in] param 引数番号
+	/// @return 引数文字列
 	private String event(ReversiPlay play, String name, int param) {
 		FuncsJson last = funcs(play).stream().filter(f -> name.equals(f.getFunc())).reduce((a, b) -> b).orElseThrow();
 		return switch (param) {
@@ -111,7 +153,7 @@ class ReversiUndoTest {
 			counts.add(play.getmReversi().getHistoryCnt());
 			int[] move = firstLegal(play);
 			play.play(move[0], move[1]);
-			play.setmCallbacks(new CallbacksJson());
+		clearEvents(play);
 		}
 		for (int i = 4; i >= 0; i--) {
 			play.undo();
@@ -150,7 +192,7 @@ class ReversiUndoTest {
 			play.play(move[0], move[1]);
 			assertEquals(BLACK, play.getmCurColor());
 			assertTrue(play.getmReversi().getHistoryCnt() > 0);
-			play.setmCallbacks(new CallbacksJson());
+		clearEvents(play);
 		}
 		for (int i = beforePlayerMoves.size() - 1; i >= 0; i--) {
 			play.undo();
@@ -184,7 +226,7 @@ class ReversiUndoTest {
 		assertTrue(funcs(play).stream().anyMatch(f -> "ViewMsgDlg".equals(f.getFunc())
 				&& f.getParam2().contains("待ったを使ったので")));
 		String finished = board(play);
-		play.setmCallbacks(new CallbacksJson());
+		clearEvents(play);
 		play.undo();
 		assertEquals(finished, board(play));
 		assertEquals(1, funcs(play).stream().filter(f -> "GameResult".equals(f.getFunc())).count());
@@ -226,7 +268,10 @@ class ReversiUndoTest {
 		assertTrue(cpuMovedTwice > 0);
 	}
 
-	/** The same game again, stopped after the given number of the player's moves. */
+	/// @brief 指定着手数まで対局を再生
+	/// @param[in] seed 乱数種
+	/// @param[in] moves プレイヤーの着手数
+	/// @return 再生した対局
 	private ReversiPlay replayed(long seed, int moves) {
 		ReversiPlay play = game(ReversiConst.DEF_MODE_ONE, BLACK, seed);
 		for (int i = 0; i < moves; i++) {

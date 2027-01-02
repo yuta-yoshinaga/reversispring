@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
 
-import jp.gr.java_conf.yuta_yoshinaga.reversi.model.CallbacksJson;
-import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ResJson;
+import jp.gr.java_conf.yuta_yoshinaga.reversi.adapter.CallbacksJson;
+import jp.gr.java_conf.yuta_yoshinaga.reversi.adapter.ResJson;
 
 ////////////////////////////////////////////////////////////////////////////////
 ///	@class		ResJsonTest

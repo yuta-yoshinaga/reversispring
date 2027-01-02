@@ -24,7 +24,7 @@ Read the relevant test and production code before citing an example. Follow the 
 - Guards tested only with rejected input, with no valid input that must pass.
 - Loops over discovered cases that can run zero assertions.
 - Expected values computed with the same logic as production.
-- Random CPU behavior. `ReversiPlay` uses `Random`, and `setR` can replace it. Check whether a test depends on one random move or misses invalid move behavior.
+- Random CPU behavior. `ReversiPlay` uses `Random`, and `setR` or the constructor of `ReversiController` can replace it. Check whether a test depends on one random move or misses invalid move behavior.
 - Missing controller coverage. `ReversiControllerTest` covers only the first request of a session; report this as a coverage gap only when it is in review scope.
 
 ## Verifying a suspicion

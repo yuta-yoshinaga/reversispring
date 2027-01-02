@@ -25,7 +25,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
-import jp.gr.java_conf.yuta_yoshinaga.reversi.controller.ReversiController;
 import jp.gr.java_conf.yuta_yoshinaga.reversi.model.ReversiPlay;
 import net.arnx.jsonic.JSON;
 
@@ -154,20 +153,6 @@ class ReversiControllerTest {
 		Reply repeat = post("func", "reversiPlay", "y", "1", "x", "3");
 		assertEquals(200, repeat.status);
 		assertEquals("エラー", repeat.dialog());
-	}
-
-	@Test
-	void lastMoveAndGameResultEventsUseStringParameters() {
-		ReversiController controller = new ReversiController();
-		var lastMove = controller.LastMove(-1, 5);
-		assertEquals("LastMove", lastMove.getFunc());
-		assertEquals("-1", lastMove.getParam1());
-		assertEquals("5", lastMove.getParam2());
-		var result = controller.GameResult(2, 1, 3);
-		assertEquals("GameResult", result.getFunc());
-		assertEquals("2", result.getParam1());
-		assertEquals("1", result.getParam2());
-		assertEquals("3", result.getParam3());
 	}
 
 	@Test
